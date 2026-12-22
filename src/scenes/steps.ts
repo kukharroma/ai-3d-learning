@@ -1,0 +1,106 @@
+/** Покрокові екскурсії кожної сцени Explore. */
+import type { SceneId } from '../content/registry';
+import type { Anchor } from '../three/camera';
+import { BEATS } from './agents/scenario';
+import { beatAnchor } from './agents/layout';
+import { DIVE } from './atlas/levels';
+
+export interface Step { title: string; text: string; term?: string; path?: string[]; anchor?: Anchor }
+
+const s = (title: string, text: string, term?: string): Step => ({ title, text, term });
+
+export const STEPS: Record<SceneId, Step[]> = {
+  atlas: [
+    ['Карта AI', 'Усе поле з висоти. Натисни «Відтворити», щоб зануритись від загального поняття до одного множення чисел.'],
+    ['Machine Learning', 'Програму замінюють дані, модель і функція втрат. Цикл підганяє параметри.'],
+    ['Deep Learning', 'Модель стає глибокою мережею, яка сама вивчає ознаки.'],
+    ['LLM', 'Глибока мережа, навчена передбачати наступний токен тексту.'],
+    ['Transformer', 'Один шар LLM: обмін між токенами та обробка кожного токена.'],
+    ['Attention', 'Матриця показує, з яких токенів кожен токен бере інформацію.'],
+    ['QKV', 'Звідки беруться запит, ключ і значення: три навчені матриці.'],
+    ['Matrix Multiplication', 'Дно: рядок на стовпець. Саме це виконує GPU мільярди разів.'],
+  ].map(([title, text], i) => ({ title, text, path: DIVE.slice(0, i + 1) })),
+  llm: [
+    s('User Prompt', 'Текст запиту загортають у chat-шаблон зі службовими токенами.', 'prompt'),
+    s('Tokenization', 'BPE розбиває текст на шматки зі словника.', 'tokenization'),
+    s('Token IDs', 'Кожен токен стає номером рядка в таблиці ембедингів.', 'token-ids'),
+    s('Embeddings', 'Номер замінюють вектором із 96 чисел.', 'embeddings'),
+    s('Positional Information', 'RoPE обертає пари координат на кут, що залежить від позиції.', 'positional'),
+    s('RMSNorm', 'Перед кожним блоком вектори приводять до спільного масштабу.', 'norm'),
+    s('Query, Key, Value', 'Три навчені матриці роблять із вектора запит, ключ і значення.', 'qkv'),
+    s('Attention Matrix', 'Q порівнюють з усіма K. Softmax перетворює оцінки на ваги уваги.', 'attention-matrix'),
+    s('Multi-Head Attention', 'Чотири голови дивляться на текст по-різному, W_O зводить їх разом.', 'multi-head'),
+    s('Residual Connections', 'Результат додається до входу. Магістраль проходить крізь усі шари.', 'residual'),
+    s('Feed Forward Network', 'Кожен токен окремо проходить через розширення до 192 і назад.', 'ffn'),
+    s('Transformer Layers × 4', 'Той самий блок із власними вагами повторюється чотири рази.', 'transformer-layer'),
+    s('Hidden States', 'Останній вектор містить усе потрібне, щоб передбачити наступний токен.', 'hidden-states'),
+    s('Output Logits', 'Порівняння з кожним із 768 токенів словника дає 768 оцінок.', 'logits'),
+    s('Softmax і вибір', 'Оцінки стають імовірностями, з яких беруть один токен.', 'softmax'),
+  ],
+  generate: [
+    s('Prefill', 'Весь промпт проходить через мережу паралельно й заповнює KV cache.', 'kv-cache'),
+    s('Decode', 'Кожен новий токен проходить сам, а ключі й значення попередніх бере з кешу.', 'autoregressive'),
+  ],
+  training: [
+    s('Data Collection', 'Сирі тексти з різних джерел: корисне, сміття та копії разом.', 'data-collection'),
+    s('Data Cleaning', 'Фільтри прибирають розмітку, спам, чужі мови та персональні дані.', 'data-cleaning'),
+    s('Deduplication', 'Майже однакові документи знаходять за перетином шинглів.', 'deduplication'),
+    s('Dataset Preparation', 'Тексти змішують, ділять на train і validation, пакують у блоки однакової довжини.', 'dataset-prep'),
+    s('Tokenizer Training', 'BPE щоразу зливає найчастішу пару сусідніх символів.', 'tokenizer-training'),
+    s('Parameter Initialization', 'Ваги починають із випадкових чисел правильного масштабу.', 'param-init'),
+    s('Pre-training', 'Модель вчиться передбачати наступний токен. Графік — справжній журнал міні-GPT.', 'pre-training'),
+    s('Forward Propagation', 'Прямий прохід дає передбачення.', 'forward'),
+    s('Loss Function', 'Cross-entropy вимірює, наскільки модель здивована правильною відповіддю.', 'loss'),
+    s('Backpropagation', 'Правило ланцюга рахує внесок кожної ваги в помилку.', 'backprop'),
+    s('Gradient Descent', 'Ваги роблять крок проти градієнта.', 'gradient-descent'),
+    s('AdamW', 'Оптимізатор підбирає крок для кожної ваги окремо.', 'adamw'),
+    s('SFT', 'На прикладах діалогів модель вчиться відповідати, а не продовжувати текст.', 'sft'),
+    s('RLHF', 'Reward model оцінює відповіді, а RL підсилює кращі.', 'rlhf'),
+    s('DPO', 'Те саме без reward model: прямо з пар «краща — гірша».', 'dpo'),
+    s('Evaluation', 'Якість міряють на даних, яких модель не бачила.', 'evaluation'),
+    s('Quantization', 'Ваги зберігають у меншій кількості бітів. Тут можна стиснути справжню міні-GPT.', 'quantization'),
+    s('Deployment', 'Модель стає сервісом: ваги, рушій інференсу, черга, моніторинг.', 'deployment'),
+    s('Inference', 'Ваги заморожено. Лише прямий прохід, без градієнтів.', 'inference'),
+  ],
+  context: [
+    s('Порожнє вікно', 'Шкала — це ліміт токенів на один виклик. Вхід і вихід ділять його між собою.', 'context-window'),
+    s('System Prompt', 'Правила застосунку йдуть першими й залишаються на кожному ході.', 'system-prompt'),
+    s('Developer Instructions', 'Опис інструментів і формату відповіді теж займає місце.', 'developer-instructions'),
+    s('User Message', 'Перше запитання користувача.', 'user-messages'),
+    s('Assistant Message', 'Відповідь моделі стає частиною історії наступного запиту.', 'assistant-messages'),
+    s('Conversation History', 'Модель не має стану: клієнт щоразу надсилає всю розмову.', 'history'),
+    s('Retrieved Documents', 'RAG додає знайдені фрагменти.', 'retrieved-docs'),
+    s('Tool Results', 'Великий лог тестів займає більше, ніж уся розмова.', 'tool-results'),
+    s('Переповнення', 'Ще один файл — і бюджет вичерпано. Обери стратегію в панелі ліворуч.', 'truncation'),
+    s('Compaction', 'Старі ходи замінює короткий підсумок. Деталі зникають, суть лишається.', 'compaction'),
+    s('Long-term Memory', 'Важливе записують у зовнішнє сховище й повертають у контекст за потреби.', 'long-term-memory'),
+  ],
+  rag: [
+    s('Документи', 'База знань вигаданого магазину: дванадцять документів.', 'rag'),
+    s('Chunking', 'Документи ділять на фрагменти з перекриттям.', 'chunking'),
+    s('Embedding Model', 'Кожен фрагмент стає вектором із 32 чисел.', 'embedding-model'),
+    s('Vector Space', 'Близькі за змістом тексти лежать поруч. Мапа зберігає сусідство точок, а не точні відстані.', 'vector-space'),
+    s('Indexing', 'IVF ділить простір на комірки, щоб не порівнювати запит з усім підряд.', 'indexing'),
+    s('Запит стає вектором', 'Та сама модель кодує запит. Його точка з’являється в тому самому просторі.', 'semantic-search'),
+    s('Cosine Similarity', 'Подібність — це косинус кута між векторами.', 'cosine'),
+    s('Retrieval', 'З найближчих комірок беруть Top-K фрагментів.', 'retrieval'),
+    s('Reranking', 'Точніша й дорожча модель переставляє кандидатів.', 'reranking'),
+    s('Context Augmentation', 'Найкращі фрагменти вставляють у промпт разом із запитанням.', 'augmentation'),
+    s('Response Generation', 'Відповідь спирається на знайдене й посилається на джерело.', 'rag-generation'),
+  ],
+  agents: BEATS.filter((b) => b.when !== 'rejected').map((b) => ({ title: b.title, text: b.text, term: b.term, anchor: beatAnchor(b.when === 'approved' ? [...b.path, 'llm', 'human'] : b.path) })),
+  hardware: [
+    s('CPU', 'Кілька потужних ядер: керують, готують дані, запускають роботу на GPU.', 'cpu'),
+    s('RAM', 'Сюди ваги потрапляють з диска, перш ніж поїхати на GPU.', 'ram'),
+    s('GPU', 'Тисячі простих обчислювальних блоків працюють синхронно.', 'gpu'),
+    s('VRAM', 'Швидка пам’ять поруч із кристалом. Її обсяг і пропускна здатність обмежують LLM.', 'vram'),
+    s('CUDA', 'Програмна платформа, через яку фреймворк запускає ядра обчислень на GPU NVIDIA.', 'cuda'),
+    s('Matrix Multiplication', 'Одна операція, заради якої все це будують.', 'matmul'),
+    s('Tensor Cores', 'Блоки, що множать маленькі матриці за один крок.', 'tensor-cores'),
+    s('Data Parallelism', 'Кожна GPU має копію моделі та власну частину batch.', 'data-parallel'),
+    s('Tensor Parallelism', 'Кожну матрицю розрізано між GPU.', 'tensor-parallel'),
+    s('Model Sharding', 'Різні шари живуть на різних GPU.', 'model-sharding'),
+    s('Batching', 'Сервер змішує запити різних користувачів в одному кроці генерації.', 'batching'),
+    s('Формати чисел', 'Менше бітів — менше пам’яті. Калькулятор показує, що куди влізе.', 'number-formats'),
+  ],
+};

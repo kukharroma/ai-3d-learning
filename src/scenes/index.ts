@@ -1,0 +1,21 @@
+import type { ComponentType } from 'react';
+import type { SceneId } from '../content/registry';
+import { AtlasHud } from './atlas/AtlasHud';
+import { AtlasWorld } from './atlas/AtlasWorld';
+import { GenerateHud } from './generate/GenerateHud';
+import { GenerateWorld } from './generate/GenerateWorld';
+import { LlmHud } from './llm/LlmHud';
+import { LlmWorld } from './llm/LlmWorld';
+import { TrainingHud } from './training/TrainingHud';
+import { TrainingWorld } from './training/TrainingWorld';
+import { ContextHud } from './context/ContextHud';
+import { ContextWorld } from './context/ContextWorld';
+import { RagHud } from './rag/RagHud';
+import { RagWorld } from './rag/RagWorld';
+import { AgentsHud } from './agents/AgentsHud';
+import { AgentsWorld } from './agents/AgentsWorld';
+import { HardwareHud } from './hardware/HardwareHud';
+import { HardwareWorld } from './hardware/HardwareWorld';
+
+export const WORLDS: Record<SceneId, ComponentType> = { atlas: AtlasWorld, llm: LlmWorld, generate: GenerateWorld, training: TrainingWorld, context: ContextWorld, rag: RagWorld, agents: AgentsWorld, hardware: HardwareWorld };
+export const HUDS: Record<SceneId, ComponentType> = { atlas: AtlasHud, llm: LlmHud, generate: GenerateHud, training: TrainingHud, context: ContextHud, rag: RagHud, agents: AgentsHud, hardware: HardwareHud };

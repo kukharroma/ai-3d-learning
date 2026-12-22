@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.ts';
 /**
  * Міні-GPT: справжній decoder-only transformer на чистому TypeScript.
  * Архітектура сучасних open-моделей у мініатюрі:
@@ -129,7 +130,7 @@ export class GPT {
     this.cfg = cfg;
     this.params = params;
     this.layout = buildLayout(cfg);
-    if (params.length !== this.layout.total) throw new Error(`Очікував ${this.layout.total} параметрів, отримав ${params.length}`);
+    if (params.length !== this.layout.total) throw new Error(tr`Очікував ${this.layout.total} параметрів, отримав ${params.length}`);
     for (const [name, s] of Object.entries(this.layout.slots)) this.views[name] = params.subarray(s.offset, s.offset + s.rows * s.cols);
   }
 
@@ -153,7 +154,7 @@ export class GPT {
     const kv = cache ?? this.createCache();
     const pos0 = kv.len;
     const total = pos0 + T;
-    if (total > ctx) throw new Error('Контекстне вікно міні-GPT переповнене');
+    if (total > ctx) throw new Error(tr('Контекстне вікно міні-GPT переповнене'));
     let macs = 0;
 
     const E = this.weight('wte');

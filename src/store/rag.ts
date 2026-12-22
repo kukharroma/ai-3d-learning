@@ -1,11 +1,12 @@
 /** Пошук по базі знань. Explore має власні налаштування, Journey рахує те саме для промпту подорожі. */
+import { tr } from '../i18n/index.ts';
 import { create } from 'zustand';
 import { DOCS } from '../engine/kb';
 import { buildChunks, buildIvf, extractiveAnswer, RELEVANCE_THRESHOLD, rerank, search, type Chunk, type IvfIndex, type RerankedHit, type SearchResult } from '../engine/rag';
 import type { Embedder } from '../engine/embedder';
 
 export interface RagConfig { query: string; chunkSize: number; overlap: number; cells: number; nprobe: number; topK: number; useRerank: boolean }
-export const RAG_DEFAULTS: RagConfig = { query: 'Чому сервіс не може підключитися до бази?', chunkSize: 22, overlap: 5, cells: 6, nprobe: 3, topK: 5, useRerank: true };
+export const RAG_DEFAULTS: RagConfig = { query: tr('Чому сервіс не може підключитися до бази?'), chunkSize: 22, overlap: 5, cells: 6, nprobe: 3, topK: 5, useRerank: true };
 
 export interface RagResult {
   chunks: Chunk[]; index: IvfIndex; q: Float32Array; known: boolean;

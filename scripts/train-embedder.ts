@@ -1,6 +1,7 @@
 /** Навчає модель ембедингів: косинус пари текстів має збігатися з цільовою подібністю. ~20 с. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { BUCKETS, cosine, DIM, Embedder, wordFeatures, words } from '../src/engine/embedder.ts';
+import { LANG } from '../src/i18n/lang.ts';
 import { DOCS } from '../src/engine/kb.ts';
 import { createRng, gaussian } from '../src/engine/rng.ts';
 import { CLUSTERS, EVAL_QUERIES, QUERIES } from '../src/engine/semantics.ts';
@@ -80,9 +81,10 @@ for (let b = 0; b < BUCKETS; b++) if (!used.has(b)) E.fill(0, b * DIM, (b + 1) *
 
 const mx = E.reduce((a, x) => Math.max(a, Math.abs(x)), 0), scale = mx / 127;
 const q = Int8Array.from(E, (x) => Math.round(x / scale));
-mkdirSync('public/models', { recursive: true });
-writeFileSync('public/models/embedder.bin', Buffer.from(q.buffer));
-writeFileSync('public/models/embedder.json', JSON.stringify({ dim: DIM, buckets: BUCKETS, used: used.size, scale, items: usable.length }));
+const dir = LANG === 'en' ? 'public/models/en' : 'public/models';
+mkdirSync(dir, { recursive: true });
+writeFileSync(`${dir}/embedder.bin`, Buffer.from(q.buffer));
+writeFileSync(`${dir}/embedder.json`, JSON.stringify({ dim: DIM, buckets: BUCKETS, used: used.size, scale, items: usable.length }));
 
 const emb = Embedder.fromInt8(q, scale);
 const chunks = buildChunks(DOCS, emb, 22, 5), ivf = buildIvf(chunks, 6);
@@ -92,4 +94,7 @@ for (const e of EVAL_QUERIES) {
   console.log(hits[0].chunk.docId === e.doc ? 'OK ' : 'MISS', e.text, '→', hits.map((h) => `${h.chunk.docId}:${h.score.toFixed(2)}`).join(' '));
 }
 const c = (a: string, b: string) => console.log(a, '~', b, cosine(emb.embed(a).vec, emb.embed(b).vec).toFixed(2));
-c('кіт', 'собака'); c('кіт', 'тигр'); c('кіт', 'Kafka'); c('PostgreSQL', 'Redis'); c('яблуко', 'груша'); c('котик', 'пес'); c('PostgreSQL', 'дощ');
+const PAIRS = LANG === 'en'
+  ? [['cat', 'dog'], ['cat', 'tiger'], ['cat', 'Kafka'], ['PostgreSQL', 'Redis'], ['apple', 'pear'], ['PostgreSQL', 'rain']]
+  : [['кіт', 'собака'], ['кіт', 'тигр'], ['кіт', 'Kafka'], ['PostgreSQL', 'Redis'], ['яблуко', 'груша'], ['котик', 'пес'], ['PostgreSQL', 'дощ']];
+for (const [a, b] of PAIRS) c(a, b);

@@ -1,3 +1,4 @@
+import { tr } from './i18n/index.ts';
 import { Canvas } from '@react-three/fiber';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -55,7 +56,7 @@ export function App() {
   const Hud = HUDS[scene];
   return (
     <div className="relative h-full overflow-hidden">
-      <Boundary fallback={(e) => <div className="grid h-full place-items-center p-8 text-center"><p>Не вдалося показати 3D-сцену: {e.message}<br /><button type="button" className="mt-3 text-data underline" onClick={() => location.reload()}>Перезавантажити</button></p></div>}>
+      <Boundary fallback={(e) => <div className="grid h-full place-items-center p-8 text-center"><p>{tr('Не вдалося показати 3D-сцену: ')}{e.message}<br /><button type="button" className="mt-3 text-data underline" onClick={() => location.reload()}>{tr('Перезавантажити')}</button></p></div>}>
         <div className="absolute inset-0"><Stage3D /></div>
       </Boundary>
       {/* Коротке затемнення ховає компіляцію шейдерів нової сцени */}
@@ -63,7 +64,7 @@ export function App() {
       <div className="pointer-events-none absolute inset-0">
         <TopBar />
         {!intro && ready && (
-          <Boundary key={`${mode}-${scene}`} fallback={(e) => <p className="absolute top-20 left-20 text-err">Панель не працює: {e.message}</p>}>
+          <Boundary key={`${mode}-${scene}`} fallback={(e) => <p className="absolute top-20 left-20 text-err">{tr('Панель не працює: ')}{e.message}</p>}>
             {mode === 'explore' ? (
               <>
                 <SceneRail />

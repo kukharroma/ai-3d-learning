@@ -1,4 +1,5 @@
 /** Рівні з власною математикою: attention, QKV, matmul, нейромережа, нейрон, diffusion. */
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef, useState } from 'react';
 import { createRng, gaussian } from '../../engine/rng';
@@ -41,7 +42,7 @@ function AttentionLevel() {
           <Label mono position={[(i - (n - 1) / 2) * pitch, (n * pitch) / 2 + 0.35, 0]} anchor="left" size={0.32} color={C.dim} billboard={false} rotation={[0, 0, 0.7]}>{showToken(tok.token(id))}</Label>
         </group>
       ))}
-      <Label position={[0, -(n * pitch) / 2 - 0.8, 0]} size={0.42} color={C.soft}>{'softmax(Q·K^T / √24), шар 2, голова 1'}</Label>
+      <Label position={[0, -(n * pitch) / 2 - 0.8, 0]} size={0.42} color={C.soft}>{tr('softmax(Q·K^T / √24), шар 2, голова 1')}</Label>
       <Link points={arc([-6.4, 0, 0], [-4.8, 0, 0])} color={C.data} />
       <Link points={arc([4.8, 0, 0], [5.6, 0, 0])} color={C.attn} count={3} />
     </group>
@@ -64,12 +65,12 @@ function useQkvData() {
 function QkvLevel() {
   const data = useQkvData();
   if (!data) return null;
-  const rows = [['Query', 'Що я шукаю?', C.data], ['Key', 'Що я маю?', C.attn], ['Value', 'Що я передам?', C.learn]] as const;
+  const rows = [['Query', tr('Що я шукаю?'), C.data], ['Key', tr('Що я маю?'), C.attn], ['Value', tr('Що я передам?'), C.learn]] as const;
   return (
     <>
       <Heat data={data.x} rows={VIEW} cols={1} cell={0.5} cellW={0.9} position={[-10.4, 0, 0]} depth={1} />
-      <Label position={[-10.4, 4.1, 0]} size={0.5}>x: вектор токена</Label>
-      <Label position={[-10.4, -4, 0]} size={0.36} color={C.dim}>{`перші ${VIEW} із 96 вимірів`}</Label>
+      <Label position={[-10.4, 4.1, 0]} size={0.5}>{tr('x: вектор токена')}</Label>
+      <Label position={[-10.4, -4, 0]} size={0.36} color={C.dim}>{tr`перші ${VIEW} із 96 вимірів`}</Label>
       {rows.map(([name, hint, color], i) => {
         const y = (1 - i) * 5;
         return (
@@ -111,9 +112,9 @@ function MatmulLevel() {
   );
   return (
     <>
-      {grid(calc.A, -7.8, 'A (вхід)', (i) => i === r, C.data)}
+      {grid(calc.A, -7.8, tr('A (вхід)'), (i) => i === r, C.data)}
       <Label position={[-3.9, 1.6, 0]} size={1}>×</Label>
-      {grid(calc.B, 0, 'B (кут W_Q)', (_, j) => j === c, C.attn)}
+      {grid(calc.B, 0, tr('B (кут W_Q)'), (_, j) => j === c, C.attn)}
       <Label position={[3.9, 1.6, 0]} size={1}>=</Label>
       {grid(calc.Cm, 7.8, 'A · B', (i, j) => i * N + j <= cell, C.learn, (i, j) => i * N + j > cell)}
       <Label mono position={[0, -3.4, 0]} size={0.46} color={C.soft}>{calc.A[r].map((a, k) => `${f(a)}·${f(calc.B[k][c])}`).join('  +  ')}</Label>
@@ -140,7 +141,7 @@ function NetLevel() {
       {layers.map((l, i) => l.map((p, j) => (
         <mesh key={`${i}-${j}`} position={p} raycast={() => null}><sphereGeometry args={[0.32, 20, 20]} /><meshStandardMaterial color={C.slab} emissive={i === 0 ? C.data : i === 3 ? C.learn : C.attn} emissiveIntensity={pass === i ? 2.2 : 0.6} /></mesh>
       )))}
-      {['Вхідний шар', 'Прихований', 'Прихований', 'Вихідний шар'].map((t, i) => <Label key={i} position={[(i - 1.5) * 5.6, -7, 0]} size={0.44} color={C.soft}>{t}</Label>)}
+      {[tr('Вхідний шар'), tr('Прихований'), tr('Прихований'), tr('Вихідний шар')].map((t, i) => <Label key={i} position={[(i - 1.5) * 5.6, -7, 0]} size={0.44} color={C.soft}>{t}</Label>)}
     </>
   );
 }
@@ -192,7 +193,7 @@ function DiffusionLevel() {
         return (
           <group key={i} position={[x, 2.2, 0]}>
             <Heat data={img} rows={PX} cols={PX} cell={0.26} gap={0.03} depth={0.22} scale="learn" max={1.4} opacity={i <= at ? 1 : 0.25} />
-            <Label position={[0, -2.7, 0]} size={0.42} color={i === at ? C.ink : C.dim}>{i === 0 ? 'чистий шум' : i === 4 ? 'зображення' : `крок ${i}`}</Label>
+            <Label position={[0, -2.7, 0]} size={0.42} color={i === at ? C.ink : C.dim}>{i === 0 ? tr('чистий шум') : i === 4 ? tr('зображення') : tr`крок ${i}`}</Label>
             {i < 4 && <Link points={[[2.15, 0, 0], [3.25, 0, 0]]} color={C.learn} count={2} size={0.24} />}
             {i < 4 && <Wire points={arc([0, -3.1, 0], [-x * 0.98, -6.8, 0])} color={C.attn} opacity={0.15 + 0.4 * smooth(1, 0, Math.abs(at - i))} />}
           </group>

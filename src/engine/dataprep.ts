@@ -1,6 +1,8 @@
+import { LANG, tr } from '../i18n/index.ts';
+
 /** Підготовка даних: справжні прості фільтри, дедуплікація за шинглами та пакування в блоки. */
 export interface RawDoc { id: number; source: string; text: string }
-export const RAW_DOCS: RawDoc[] = [
+const RAW_UK = [
   [ 'веб', '<p>Небо блакитне, бо повітря <b>сильніше розсіює</b> короткі хвилі світла.</p><script>track()</script>' ],
   [ 'форум', 'КУПУЙ ЗАРАЗ!!! ЗНИЖКА 90%!!! ТІЛЬКИ СЬОГОДНІ!!!' ],
   [ 'книга', 'Гравітація притягує тіла одне до одного. Що більша маса, то сильніше притягання.' ],
@@ -15,29 +17,49 @@ export const RAW_DOCS: RawDoc[] = [
   [ 'вікі', 'Хлорофіл поглинає червоне та синє світло, а зелене відбиває. Тому листя зелене.' ],
   [ 'форум', 'Індекс прискорює пошук у таблиці, але сповільнює запис, бо його теж треба оновлювати.' ],
   [ 'веб', '%%%### $$$ 000 111 ==== >>>> |||| ~~~~ 7788 %%%' ],
-].map(([source, text], id) => ({ id, source, text }));
+];
+/** Ті самі випадки англійською: на тих самих місцях стоять сміття, копії та чужа мова. */
+const RAW_EN = [
+  [ 'web', '<p>The sky is blue because air <b>scatters short waves</b> of light more strongly.</p><script>track()</script>' ],
+  [ 'forum', 'BUY NOW!!! 90% OFF!!! TODAY ONLY!!! LIMITED DEAL!!!' ],
+  [ 'book', 'Gravity pulls bodies towards each other. The greater the mass, the stronger the attraction.' ],
+  [ 'web', 'The sky is blue because air scatters short waves of light more strongly. Share' ],
+  [ 'forum', 'Write to me at olena.demo@example.com or call +380 44 123 45 67, I will tell you about the server.' ],
+  [ 'web', 'ok' ],
+  [ 'code', 'public int sum(int a, int b) { return a + b; } // adds two numbers' ],
+  [ 'web', 'Натисніть тут, щоб підписатися на нашу розсилку та щодня отримувати новини про товари.' ],
+  [ 'book', 'Gravity pulls bodies towards each other. The larger the mass, the stronger the attraction.' ],
+  [ 'wiki', 'Chlorophyll absorbs red and blue light and reflects green light. That is why leaves are green.' ],
+  [ 'web', '<div class="ad">Advertisement</div> A transaction groups several database changes: either all of them happen or none.' ],
+  [ 'wiki', 'Chlorophyll absorbs red and blue light and reflects green light. That is why leaves are green.' ],
+  [ 'forum', 'An index speeds up search in a table but slows down writes, because it has to be updated too.' ],
+  [ 'web', '%%%### $$$ 000 111 ==== >>>> |||| ~~~~ 7788 %%%' ],
+];
+export const RAW_DOCS: RawDoc[] = (LANG === 'en' ? RAW_EN : RAW_UK).map(([source, text], id) => ({ id, source, text }));
 
 export interface CleanRules { html: boolean; length: boolean; spam: boolean; language: boolean; pii: boolean }
 export const ALL_RULES: CleanRules = { html: true, length: true, spam: true, language: true, pii: true };
 export interface CleanDoc extends RawDoc { clean: string; dropped: string | null; edits: string[] }
 
+/** Літери мови, яку залишаємо: для навчального набору досить перевірити абетку */
+const OWN = LANG === 'en' ? /[a-z]/i : /[а-яґєії]/i;
 const letters = (s: string) => s.match(/\p{L}/gu) ?? [];
 export function cleanDoc(d: RawDoc, r: CleanRules): CleanDoc {
   let t = d.text;
   const edits: string[] = [];
   if (r.html && /<[^>]+>/.test(t)) {
     t = t.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<div class="ad">[\s\S]*?<\/div>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    edits.push('прибрано розмітку');
+    edits.push(tr('прибрано розмітку'));
   }
   if (r.pii) {
     const m = t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[EMAIL]').replace(/\+?\d[\d ()-]{8,}\d/g, '[PHONE]');
-    if (m !== t) { t = m; edits.push('замасковано персональні дані'); }
+    if (m !== t) { t = m; edits.push(tr('замасковано персональні дані')); }
   }
-  const ls = letters(t), caps = ls.filter((c) => c !== c.toLowerCase()).length, code = d.source === 'код';
+  const ls = letters(t), caps = ls.filter((c) => c !== c.toLowerCase()).length, code = (d.source === 'код' || d.source === 'code');
   let dropped: string | null = null;
-  if (r.length && t.length < 25) dropped = 'закороткий';
-  else if (r.spam && (ls.length < t.length * 0.4 || caps > ls.length * 0.6)) dropped = 'спам або шум';
-  else if (r.language && !code && ls.filter((c) => /[а-яґєії]/i.test(c)).length < ls.length * 0.5) dropped = 'інша мова';
+  if (r.length && t.length < 25) dropped = tr('закороткий');
+  else if (r.spam && (ls.length < t.length * 0.4 || caps > ls.length * 0.6)) dropped = tr('спам або шум');
+  else if (r.language && !code && ls.filter((c) => OWN.test(c)).length < ls.length * 0.5) dropped = tr('інша мова');
   return { ...d, clean: t, dropped, edits };
 }
 

@@ -1,11 +1,12 @@
 /** Двовимірні візуалізації обчислень, спільні для панелей Journey та Explore. */
+import { LANG, percent, tr } from '../i18n/index.ts';
 import { useEffect, useMemo, useState } from 'react';
 import type { Distribution } from '../engine/sampling';
 import { showToken, type Tokenizer } from '../engine/tokenizer';
 import { attnCss, divergingCss } from '../three/palette';
 import { cx } from './kit';
 
-export const pct = (p: number) => (p >= 0.0995 ? `${(p * 100).toFixed(0)} %` : p >= 0.001 ? `${(p * 100).toFixed(1)} %` : p > 0 ? '<0,1 %' : '0');
+export const pct = (p: number) => (p >= 0.0995 ? percent((p * 100).toFixed(0)) : p >= 0.001 ? percent((p * 100).toFixed(1)) : p > 0 ? percent(LANG === 'en' ? '<0.1' : '<0,1') : '0');
 
 /** Розподіл наступного токена: сіре — softmax без змін, колір — після температури, закреслені відсічено. */
 export function DistBars({ dist, tok, picked, n = 8 }: { dist: Distribution; tok: Tokenizer; picked?: number; n?: number }) {
@@ -25,7 +26,7 @@ export function DistBars({ dist, tok, picked, n = 8 }: { dist: Distribution; tok
           </li>
         );
       })}
-      <li className="flex gap-4 pt-0.5 text-xs text-dim"><span className="flex items-center gap-1.5"><i className="h-2 w-3 rounded-sm bg-white/25" />softmax при T = 1</span><span className="flex items-center gap-1.5"><i className="h-1.5 w-3 rounded-sm bg-data" />після T, K, P</span></li>
+      <li className="flex gap-4 pt-0.5 text-xs text-dim"><span className="flex items-center gap-1.5"><i className="h-2 w-3 rounded-sm bg-white/25" />{tr('softmax при T = 1')}</span><span className="flex items-center gap-1.5"><i className="h-1.5 w-3 rounded-sm bg-data" />{tr('після T, K, P')}</span></li>
     </ul>
   );
 }
@@ -33,7 +34,7 @@ export function DistBars({ dist, tok, picked, n = 8 }: { dist: Distribution; tok
 /** Смужка значень вектора. */
 export function Strip({ data, n = 48, max }: { data: ArrayLike<number>; n?: number; max?: number }) {
   const mx = max ?? Math.max(1e-6, ...Array.from({ length: n }, (_, i) => Math.abs(data[i])));
-  return <div className="flex h-5 overflow-hidden rounded" role="img" aria-label={`Перші ${n} значень вектора`}>{Array.from({ length: n }, (_, i) => <span key={i} title={data[i].toFixed(3)} className="flex-1" style={{ background: divergingCss(data[i] / mx) }} />)}</div>;
+  return <div className="flex h-5 overflow-hidden rounded" role="img" aria-label={tr`Перші ${n} значень вектора`}>{Array.from({ length: n }, (_, i) => <span key={i} title={data[i].toFixed(3)} className="flex-1" style={{ background: divergingCss(data[i] / mx) }} />)}</div>;
 }
 
 /** Матриця уваги з підписами. */
@@ -49,7 +50,7 @@ export function AttnGrid({ attn, T, total, head, labels, compact }: { attn: Floa
           ...Array.from({ length: n }, (_, c) => <span key={`${r}-${c}`} onMouseEnter={() => setHover([r, c])} className="aspect-square min-h-2 rounded-[2px]" style={{ background: c > r ? 'transparent' : attnCss(at(r, c)), outline: hover?.[0] === r && hover[1] === c ? '1px solid #fff' : undefined }} />),
         ])}
       </div>
-      {!compact && <p className="mt-1.5 h-4 truncate text-xs text-dim">{hover && hover[1] <= hover[0] ? <><span className="font-mono text-ink">{labels[hover[0] + from]}</span> → <span className="font-mono text-ink">{labels[hover[1] + from]}</span>: {pct(at(...hover))}</> : 'Рядок: хто дивиться. Стовпець: на кого.'}</p>}
+      {!compact && <p className="mt-1.5 h-4 truncate text-xs text-dim">{hover && hover[1] <= hover[0] ? <><span className="font-mono text-ink">{labels[hover[0] + from]}</span> → <span className="font-mono text-ink">{labels[hover[1] + from]}</span>: {pct(at(...hover))}</> : tr('Рядок: хто дивиться. Стовпець: на кого.')}</p>}
     </div>
   );
 }
@@ -67,8 +68,8 @@ export function BpeSteps({ tok, text }: { tok: Tokenizer; text: string }) {
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1">{words.map((x, i) => <button key={i} type="button" onClick={() => setW(i)} className={cx('rounded px-1.5 py-0.5 font-mono text-xs', i === w ? 'bg-white/16 text-ink' : 'text-dim hover:text-ink')}>{x.trim()}</button>)}</div>
       <div className="flex min-h-8 flex-wrap gap-1">{steps[Math.min(at, steps.length - 1)].map((p, i) => <span key={i} className={cx('rounded-md border px-1.5 py-1 font-mono text-[13px]', p.length > 1 ? 'border-data/50 bg-data/12 text-ink' : 'border-line text-soft')}>{showToken(p)}</span>)}</div>
-      <input type="range" aria-label="Крок злиття" min={0} max={steps.length - 1} value={Math.min(at, steps.length - 1)} onChange={(e) => setAt(Number(e.target.value))} style={{ '--fill': `${(at / Math.max(1, steps.length - 1)) * 100}%` } as React.CSSProperties} />
-      <p className="text-xs text-dim">{at === 0 ? 'Починаємо з окремих символів' : `Злиття ${Math.min(at, steps.length - 1)} з ${steps.length - 1}`}</p>
+      <input type="range" aria-label={tr("Крок злиття")} min={0} max={steps.length - 1} value={Math.min(at, steps.length - 1)} onChange={(e) => setAt(Number(e.target.value))} style={{ '--fill': `${(at / Math.max(1, steps.length - 1)) * 100}%` } as React.CSSProperties} />
+      <p className="text-xs text-dim">{at === 0 ? tr('Починаємо з окремих символів') : tr`Злиття ${Math.min(at, steps.length - 1)} з ${steps.length - 1}`}</p>
     </div>
   );
 }
@@ -85,13 +86,13 @@ export function RopeDials({ T, headDim, base, labels }: { T: number; headDim: nu
           return (
             <figure key={pair} className="text-center">
               <svg viewBox="-12 -12 24 24" className="w-full"><circle r="10" fill="none" stroke="rgb(150 165 255 / .2)" /><line x2="10" stroke="rgb(150 165 255 / .35)" strokeWidth=".7" /><line x2={10 * Math.cos(a)} y2={-10 * Math.sin(a)} stroke="#5cd6ff" strokeWidth="1.6" strokeLinecap="round" /><circle cx={10 * Math.cos(a)} cy={-10 * Math.sin(a)} r="1.7" fill="#5cd6ff" /></svg>
-              <figcaption className="text-xs text-dim">пара {pair + 1}<br /><span className="num text-soft">{a.toFixed(2)} рад</span></figcaption>
+              <figcaption className="text-xs text-dim">{tr('пара ')}{pair + 1}<br /><span className="num text-soft">{a.toFixed(2)}{tr(' рад')}</span></figcaption>
             </figure>
           );
         })}
       </div>
-      <input type="range" aria-label="Позиція токена" min={0} max={T - 1} value={p} onChange={(e) => setPos(Number(e.target.value))} style={{ '--fill': `${(p / Math.max(1, T - 1)) * 100}%` } as React.CSSProperties} />
-      <p className="text-xs text-dim">Позиція {p}: <span className="font-mono text-ink">{labels[p]}</span></p>
+      <input type="range" aria-label={tr("Позиція токена")} min={0} max={T - 1} value={p} onChange={(e) => setPos(Number(e.target.value))} style={{ '--fill': `${(p / Math.max(1, T - 1)) * 100}%` } as React.CSSProperties} />
+      <p className="text-xs text-dim">{tr('Позиція ')}{p}: <span className="font-mono text-ink">{labels[p]}</span></p>
     </div>
   );
 }
@@ -100,7 +101,7 @@ export function RopeDials({ T, headDim, base, labels }: { T: number; headDim: nu
 export function LineChart({ series, height = 120, log, xLabel, yLabel, marker }: { series: { name: string; color: string; pts: [number, number][] }[]; height?: number; log?: boolean; xLabel?: string; yLabel?: string; marker?: number }) {
   const W = 300, H = height, P = { l: 34, r: 8, t: 8, b: 20 };
   const all = series.flatMap((s) => s.pts).filter((p) => Number.isFinite(p[1]));
-  if (all.length < 2) return <div className="grid place-items-center rounded-lg bg-fill text-xs text-dim" style={{ height }}>Дані з’являться після запуску</div>;
+  if (all.length < 2) return <div className="grid place-items-center rounded-lg bg-fill text-xs text-dim" style={{ height }}>{tr('Дані з’являться після запуску')}</div>;
   const f = (y: number) => (log ? Math.log10(Math.max(1e-4, y)) : y);
   const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]), x0 + 1);
   const lo = Math.min(...all.map((p) => f(p[1])), log ? Infinity : 0), hi = Math.max(...all.map((p) => f(p[1])), lo + 1e-3);

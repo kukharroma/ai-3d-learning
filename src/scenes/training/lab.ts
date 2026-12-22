@@ -1,4 +1,5 @@
 /** Лабораторія: справжнє навчання маленької мережі. Мережа мутабельна, `version` повідомляє React про зміни. */
+import { tr } from '../../i18n/index.ts';
 import { create } from 'zustand';
 import { diagnose, makeDataset, MLP, type Activation, type DatasetKind, type Diagnosis, type Optimizer, type Point } from '../../engine/mlp';
 import { createRng, shuffle } from '../../engine/rng';
@@ -7,11 +8,11 @@ export interface LabCfg { dataset: DatasetKind; n: number; noise: number; hidden
 export interface HistPoint { epoch: number; train: number; val: number }
 
 export const PRESETS: { id: string; title: string; hint: string; cfg: LabCfg }[] = [
-  { id: 'good', title: 'Вдале навчання', hint: 'Проста задача, достатньо даних і нейронів. Обидві криві падають разом.', cfg: { dataset: 'circles', n: 160, noise: 0.04, hidden: [6, 4], act: 'tanh', lr: 0.01, batch: 16, optimizer: 'adamw', wd: 0 } },
-  { id: 'under', title: 'Underfitting', hint: 'Два нейрони не можуть описати спіраль. Обидва loss залишаються високими, скільки не вчи.', cfg: { dataset: 'spiral', n: 160, noise: 0.02, hidden: [2], act: 'tanh', lr: 0.03, batch: 16, optimizer: 'adamw', wd: 0 } },
-  { id: 'over', title: 'Overfitting', hint: 'Мало зашумлених точок і багато ваг. Train loss падає до нуля, а validation росте.', cfg: { dataset: 'moons', n: 24, noise: 0.28, hidden: [8, 8], act: 'tanh', lr: 0.01, batch: 8, optimizer: 'adamw', wd: 0 } },
-  { id: 'biglr', title: 'Завеликий LR', hint: 'Кроки перестрибують мінімум, і loss скаче замість того, щоб падати.', cfg: { dataset: 'circles', n: 160, noise: 0.04, hidden: [6, 4], act: 'relu', lr: 3, batch: 16, optimizer: 'sgd', wd: 0 } },
-  { id: 'smalllr', title: 'Замалий LR', hint: 'Напрям правильний, але кроки крихітні. За сотні епох мережа ледь зрушує.', cfg: { dataset: 'circles', n: 160, noise: 0.04, hidden: [6, 4], act: 'tanh', lr: 0.001, batch: 16, optimizer: 'sgd', wd: 0 } },
+  { id: 'good', title: tr('Вдале навчання'), hint: tr('Проста задача, достатньо даних і нейронів. Обидві криві падають разом.'), cfg: { dataset: 'circles', n: 160, noise: 0.04, hidden: [6, 4], act: 'tanh', lr: 0.01, batch: 16, optimizer: 'adamw', wd: 0 } },
+  { id: 'under', title: 'Underfitting', hint: tr('Два нейрони не можуть описати спіраль. Обидва loss залишаються високими, скільки не вчи.'), cfg: { dataset: 'spiral', n: 160, noise: 0.02, hidden: [2], act: 'tanh', lr: 0.03, batch: 16, optimizer: 'adamw', wd: 0 } },
+  { id: 'over', title: 'Overfitting', hint: tr('Мало зашумлених точок і багато ваг. Train loss падає до нуля, а validation росте.'), cfg: { dataset: 'moons', n: 24, noise: 0.28, hidden: [8, 8], act: 'tanh', lr: 0.01, batch: 8, optimizer: 'adamw', wd: 0 } },
+  { id: 'biglr', title: tr('Завеликий LR'), hint: tr('Кроки перестрибують мінімум, і loss скаче замість того, щоб падати.'), cfg: { dataset: 'circles', n: 160, noise: 0.04, hidden: [6, 4], act: 'relu', lr: 3, batch: 16, optimizer: 'sgd', wd: 0 } },
+  { id: 'smalllr', title: tr('Замалий LR'), hint: tr('Напрям правильний, але кроки крихітні. За сотні епох мережа ледь зрушує.'), cfg: { dataset: 'circles', n: 160, noise: 0.04, hidden: [6, 4], act: 'tanh', lr: 0.001, batch: 16, optimizer: 'sgd', wd: 0 } },
 ];
 export const VAL_N = 120;
 export const GRID = 32;

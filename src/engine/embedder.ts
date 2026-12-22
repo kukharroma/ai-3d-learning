@@ -1,3 +1,5 @@
+import { LANG } from '../i18n/lang.ts';
+
 /**
  * Маленька, але справжня модель ембедингів (bi-encoder у дусі fastText):
  * текст → символьні n-грами → хеш у бакети → сума навчених векторів → нормалізація.
@@ -6,7 +8,9 @@
 export const DIM = 32;
 export const BUCKETS = 8192;
 
-const STOP = new Set('а або але без би бо був була були бути в вам вас ваш ви від він вона вони воно все всі для до є за з зі із і й її їх інший коли куди лише мене мені ми мій може можна моя на над нас наш не ні ну о об одного по при про своє свої та так таке такий там те ти то тобі той тому тут у хто це цей ця цю чи чим чого чому ще що щоб як яка яке який якщо якою які яку дуже треба потрібно скільки мати має'.split(' '));
+const STOP_UK = 'а або але без би бо був була були бути в вам вас ваш ви від він вона вони воно все всі для до є за з зі із і й її їх інший коли куди лише мене мені ми мій може можна моя на над нас наш не ні ну о об одного по при про своє свої та так таке такий там те ти то тобі той тому тут у хто це цей ця цю чи чим чого чому ще що щоб як яка яке який якщо якою які яку дуже треба потрібно скільки мати має';
+const STOP_EN = 'a about after all also am an and any are as at back be because been before behind being between both but by can can’t cannot could did didn’t do does doesn’t doing don’t down each for from get gets give had has have having he her here his how i i’d i’ll i’m if in into is isn’t it it’s its just let long many may me more most much must my need needs no not of off on one only or other our out over own please same she should so some such than that the their them then there these they this those through to too under until up us very want wants was way we were what when where which while who whom why will with won’t would you your';
+const STOP = new Set((LANG === 'en' ? STOP_EN : STOP_UK).split(' '));
 
 export function words(text: string): string[] {
   return (text.toLowerCase().replace(/['`ʼ]/g, '’').match(/[\p{L}\p{N}’]+/gu) ?? []).filter((w) => !STOP.has(w));

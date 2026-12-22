@@ -1,5 +1,6 @@
 /** RAG-пайплайн: chunking → ембединги → IVF-індекс → пошук → reranking → промпт → відповідь. */
 import { cosine, DIM, Embedder, words } from './embedder.ts';
+import { tr } from '../i18n/index.ts';
 import { createRng } from './rng.ts';
 import type { KbDoc } from './kb.ts';
 
@@ -86,10 +87,11 @@ export function rerank(query: string, hits: Hit[], chunks: Chunk[], embedder: Em
 
 export function buildPrompt(query: string, hits: Hit[]): string {
   const ctx = hits.map((h, i) => `[${i + 1}] ${h.chunk.title}\n${h.chunk.text}`).join('\n\n');
-  return `Відповідай лише за наведеними документами. Якщо відповіді немає — так і скажи. Посилайся на номер джерела.\n\n<documents>\n${ctx}\n</documents>\n\nЗапитання: ${query}`;
+  return `${tr('Відповідай лише за наведеними документами. Якщо відповіді немає — так і скажи. Посилайся на номер джерела.')}\n\n<documents>\n${ctx}\n</documents>\n\n${tr`Запитання: ${query}`}`;
 }
 
-/** Нижче цього «відповіді в базі немає». Підібрано за 32 запитами: доречні мають ≥ 0.66, сторонні ≤ 0.61. Вибірка мала, тож межа приблизна. */
+/** Нижче цього «відповіді в базі немає». Підібрано за 32 запитами: доречні мають ≥ 0.66, сторонні ≤ 0.61. Вибірка мала, тож межа приблизна.
+ * Для англійської моделі та сама межа: доречні ≥ 0.69, сторонні ≤ 0.55, крім «my cat is sick» (0.76), де збігається саме слово «sick». */
 export const RELEVANCE_THRESHOLD = 0.63;
 
 /** Спрощена генерація: витягує з контексту найближчі до запиту речення. Справжня LLM переформулювала б їх. */

@@ -1,4 +1,5 @@
 /** Ландшафт loss для двох ваг і перегони трьох оптимізаторів. */
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferAttribute, Color, type Group, PlaneGeometry } from 'three';
@@ -63,11 +64,11 @@ export function LandscapeWorld() {
       <mesh geometry={geo} renderOrder={-2} onAfterRender={(gl) => gl.clearDepth()} onClick={(e) => { if (e.delta > 4) return; e.stopPropagation(); set({ start: [e.point.x / K, -e.point.z / K], at: 0, racing: true }); }}><meshBasicMaterial vertexColors toneMapped={false} side={2} transparent opacity={0.94} /></mesh>
       <Wire points={LINES} segments color="#ffffff" opacity={0.22} width={1} />
       {runs.map((r) => <Racer key={r.id} id={r.id} path={r.path} diverged={r.diverged} />)}
-      <group position={at({ x: start[0], y: start[1], loss: landscape(...start) })}><Orb r={0.3} color="#ffffff" /><Label position={[0, 0.9, 0]} size={0.46}>старт</Label></group>
-      <Label position={[0, H(0) - 0.2, 2]} size={0.42} color={C.learn}>глобальний мінімум</Label>
-      {[-1, 1].map((s) => <Label key={s} position={[s * 2.36 * K, H(landscape(s * 2.36, 0.5 * Math.sin(1.1 * s * 2.36))) - 0.2, -0.5 * Math.sin(1.1 * s * 2.36) * K + 2]} size={0.42} color={C.soft}>локальний мінімум</Label>)}
-      <Label position={[0, H(1.6), LAND_R * K + 1]} size={0.5} color={C.soft}>вага w₁ →</Label>
-      <Label position={[-LAND_R * K - 1.6, H(1.6), 0]} size={0.5} color={C.soft}>вага w₂</Label>
+      <group position={at({ x: start[0], y: start[1], loss: landscape(...start) })}><Orb r={0.3} color="#ffffff" /><Label position={[0, 0.9, 0]} size={0.46}>{tr('старт')}</Label></group>
+      <Label position={[0, H(0) - 0.2, 2]} size={0.42} color={C.learn}>{tr('глобальний мінімум')}</Label>
+      {[-1, 1].map((s) => <Label key={s} position={[s * 2.36 * K, H(landscape(s * 2.36, 0.5 * Math.sin(1.1 * s * 2.36))) - 0.2, -0.5 * Math.sin(1.1 * s * 2.36) * K + 2]} size={0.42} color={C.soft}>{tr('локальний мінімум')}</Label>)}
+      <Label position={[0, H(1.6), LAND_R * K + 1]} size={0.5} color={C.soft}>{tr('вага w₁ →')}</Label>
+      <Label position={[-LAND_R * K - 1.6, H(1.6), 0]} size={0.5} color={C.soft}>{tr('вага w₂')}</Label>
     </group>
   );
 }
@@ -80,7 +81,7 @@ function Racer({ id, path, diverged }: { id: OptName; path: PathPoint[]; diverge
   return (
     <>
       {pts.length > 1 && <Wire points={pts} color={color} width={3} opacity={0.95} />}
-      <group ref={ref} position={target}><Orb r={0.42} color={color} base={0.7} /><Label position={[0, 0.85, 0]} size={0.46} color={color}>{diverged && i === path.length - 1 ? `${title}: розбігся` : title}</Label></group>
+      <group ref={ref} position={target}><Orb r={0.42} color={color} base={0.7} /><Label position={[0, 0.85, 0]} size={0.46} color={color}>{diverged && i === path.length - 1 ? tr`${title}: розбігся` : title}</Label></group>
     </>
   );
 }

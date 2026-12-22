@@ -125,7 +125,7 @@ final class CreateRefund implements Tool {
         if (!access.canRefund(ctx.userId(), orderId))
             return ToolResult.error("Немає доступу до замовлення " + orderId);
         // Ключ із бізнес-даних: повторний виклик не створить другого повернення
-        Refund refund = refunds.createOnce(ctx.runId() + ":" + orderId, orderId);
+        Refund refund = refunds.createOnce("refund:" + orderId, orderId);
         return ToolResult.ok("Повернення " + refund.id() + ": " + refund.status());
     }
 }` },

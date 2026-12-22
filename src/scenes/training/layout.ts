@@ -1,8 +1,9 @@
+import { tr } from '../../i18n/index.ts';
 import type { Anchor, V3 } from '../../three/camera';
 
 export interface TrainStage { id: string; phase: number }
 export const TRAIN_PHASES = [
-  { title: 'Дані', y: 18, color: '#5cd6ff', ids: ['data-collection', 'data-cleaning', 'deduplication', 'dataset-prep', 'tokenizer-training'] },
+  { title: tr('Дані'), y: 18, color: '#5cd6ff', ids: ['data-collection', 'data-cleaning', 'deduplication', 'dataset-prep', 'tokenizer-training'] },
   { title: 'Pre-training', y: 6, color: '#a486ff', ids: ['param-init', 'pre-training', 'forward', 'loss', 'backprop', 'gradient-descent', 'adamw'] },
   { title: 'Post-training', y: -6, color: '#ffc857', ids: ['sft', 'rlhf', 'dpo', 'evaluation'] },
   { title: 'Production', y: -18, color: '#4ef0a8', ids: ['quantization', 'deployment', 'inference'] },

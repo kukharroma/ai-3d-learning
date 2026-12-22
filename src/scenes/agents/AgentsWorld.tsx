@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { useMemo } from 'react';
 import { useJourney } from '../../journey/store';
 import { useApp } from '../../store/app';
@@ -47,7 +48,7 @@ export function AgentsWorld() {
       {!journey && <Glide key={i} from={AGENT_BY_ID[path[0]].pos} to={[end.pos[0], end.pos[1] + end.r + 1.1, 1]} lambda={2.2}><Slab size={[Math.max(3, beat.payload.length * 0.36 + 1), 1.1, 0.3]} color={blocked ? C.warn : C.data} active /><Label mono position={[0, 0, 0.3]} size={0.5}>{beat.payload}</Label></Glide>}
 
       <Fade show={!journey && plan >= 0}>
-        <group position={[-26, 15.6, 0]}><Label position={[-3.6, 0.9, 0]} anchor="left" size={0.56} color={C.attn}>План</Label>{PLAN.map((t, k) => <Label key={k} position={[-3.6, 0.1 - k * 0.74, 0]} anchor="left" size={0.4} color={k < plan ? C.learn : k === plan ? '#ffffff' : C.dim}>{`${k < plan ? '✓' : k === plan ? '›' : '·'}  ${t.split(':')[0]}`}</Label>)}</group>
+        <group position={[-26, 15.6, 0]}><Label position={[-3.6, 0.9, 0]} anchor="left" size={0.56} color={C.attn}>{tr('План')}</Label>{PLAN.map((t, k) => <Label key={k} position={[-3.6, 0.1 - k * 0.74, 0]} anchor="left" size={0.4} color={k < plan ? C.learn : k === plan ? '#ffffff' : C.dim}>{`${k < plan ? '✓' : k === plan ? '›' : '·'}  ${t.split(':')[0]}`}</Label>)}</group>
       </Fade>
       <Fade show={!journey && files.length > 0}>
         <group position={[21, 21, 0]}>{files.map((f, k) => <Glide key={f.path} from={[-3, -4, 0]} to={[1 + Math.floor(k / 4) * 7.6, -0.3 - (k % 4) * 1.15, 0]}><Slab size={[7.2, 0.95, 0.25]} color={f.at === i ? (f.edited ? C.warn : C.learn) : C.data} active={f.at === i} opacity={0.8} /><Label mono position={[-3.3, 0, 0.2]} anchor="left" size={0.4} billboard={false}>{f.path.split('/').pop()!}</Label></Glide>)}</group>
@@ -55,7 +56,7 @@ export function AgentsWorld() {
       <Fade show={!journey && lines.length > 0}>
         <group position={[31.5, 6.6, 0]}><Slab size={[17, 5.6, 0.3]} color={failed ? C.err : C.learn} opacity={0.85} /><Frame3D size={[17, 5.6, 0.4]} color={failed ? C.err : C.learn} opacity={0.6} />{lines.map((l, k) => <Label key={`${i}-${k}`} mono position={[-8, 2.05 - k * 0.82, 0.3]} anchor="left" size={0.36} color={l.includes('ERROR') || l.includes('Caused') ? C.err : l.startsWith('[INFO]') ? C.learn : C.soft} billboard={false}>{l.slice(0, 68)}</Label>)}</group>
       </Fade>
-      {!journey && beat.tokens > 0 && <group position={[-6, 18.4, 0]}><Label position={[0, 0.5, 0]} size={0.44} color={C.data}>{`контекст ≈ ${(beat.tokens / 1000).toFixed(1)} тис. токенів`}</Label></group>}
+      {!journey && beat.tokens > 0 && <group position={[-6, 18.4, 0]}><Label position={[0, 0.5, 0]} size={0.44} color={C.data}>{tr`контекст ≈ ${(beat.tokens / 1000).toFixed(1)} тис. токенів`}</Label></group>}
       <group position={AGENT_BY_ID.orch.pos}><Spin axis="z" speed={0.5}><Link points={Array.from({ length: 33 }, (_, k): V3 => [Math.cos((k / 38) * 6.2832) * 3.3, Math.sin((k / 38) * 6.2832) * 3.3, 0])} color={C.attn} count={4} opacity={0.4} /></Spin></group>
     </>
   );

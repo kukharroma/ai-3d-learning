@@ -1,4 +1,8 @@
+import { LANG } from '../i18n/lang';
 import type { Article } from './types';
 
-const modules = import.meta.glob<{ ARTICLES: Article[] }>('./articles/*.ts', { eager: true });
-export const ARTICLES: Record<string, Article> = Object.fromEntries(Object.values(modules).flatMap((m) => m.ARTICLES).map((a) => [a.id, a]));
+// Завантажуються статті лише вибраної мови
+type Module = { ARTICLES: Article[] };
+const files = LANG === 'en' ? import.meta.glob<Module>('./articles/en/*.ts') : import.meta.glob<Module>('./articles/*.ts');
+const modules = await Promise.all(Object.values(files).map((load) => load()));
+export const ARTICLES: Record<string, Article> = Object.fromEntries(modules.flatMap((m) => m.ARTICLES).map((a) => [a.id, a]));

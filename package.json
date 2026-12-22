@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && APP_LANG=en vitest run",
     "build:glyphs": "node scripts/build-glyphs.ts",
     "train:gpt": "node scripts/train-gpt.ts",
     "train:embedder": "node scripts/train-embedder.ts && node scripts/build-space.ts"

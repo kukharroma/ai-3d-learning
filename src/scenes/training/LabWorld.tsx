@@ -1,4 +1,5 @@
 /** Лабораторія у 3D: дані → нейрони з картами активацій → поверхня рішень. Усе читається зі справжньої мережі. */
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferAttribute, Color, DataTexture, InstancedMesh, LinearFilter, type Mesh, type MeshBasicMaterial, Object3D, PlaneGeometry, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3 } from 'three';
@@ -132,18 +133,18 @@ export function LabWorld() {
       <Edges />
       {sizes.slice(0, -1).flatMap((n, l) => Array.from({ length: n }, (_, i) => <NeuronTile key={`${sizes.join()}-${l}-${i}`} l={l} i={i} at={nodePos(sizes, l, i)} size={Math.min(TILE, (17 / n) * 0.8)} />))}
       {['x₁', 'x₂'].map((t, i) => <Label key={t} position={[NET_X0 - 1.3, nodePos(sizes, 0, i)[1], 0]} size={0.6} color={C.soft}>{t}</Label>)}
-      {sizes.map((n, l) => <Label key={l} position={[nodePos(sizes, l, 0)[0], 10.1, 0]} size={0.5} color={C.soft}>{l === 0 ? 'Вхід' : l === L ? '' : `Шар ${l}: ${n} нейр.`}</Label>)}
+      {sizes.map((n, l) => <Label key={l} position={[nodePos(sizes, l, 0)[0], 10.1, 0]} size={0.5} color={C.soft}>{l === 0 ? tr('Вхід') : l === L ? '' : tr`Шар ${l}: ${n} нейр.`}</Label>)}
       <NeuronTile key={`out-${sizes.join()}`} l={L} i={0} at={nodePos(sizes, L, 0)} size={TILE} />
       <Label position={[NET_X1, 1.4, 0]} size={0.44} color={C.soft}>sigmoid</Label>
       <group position={[12.4, 0, 0]}>
         <Frame3D size={[S, S, HILL]} color={C.soft} opacity={0.18} />
         <DecisionSurface /><Points />
-        <Label position={[0, S / 2 + 1.4, 0]} size={0.62}>Рішення мережі</Label>
-        <Label position={[0, S / 2 + 0.7, 0]} size={0.36} color={C.dim}>висота — імовірність блакитного класу</Label>
-        <Label position={[0, -S / 2 - 0.7, 0]} size={0.36} color={C.dim}>великі точки — train, дрібні — validation, червоні — помилки</Label>
+        <Label position={[0, S / 2 + 1.4, 0]} size={0.62}>{tr('Рішення мережі')}</Label>
+        <Label position={[0, S / 2 + 0.7, 0]} size={0.36} color={C.dim}>{tr('висота — імовірність блакитного класу')}</Label>
+        <Label position={[0, -S / 2 - 0.7, 0]} size={0.36} color={C.dim}>{tr('великі точки — train, дрібні — validation, червоні — помилки')}</Label>
       </group>
-      <Label position={[(NET_X0 + NET_X1) / 2, -10, 0]} size={0.46} color={C.dim}>{show === 'weights' ? 'товщина — модуль ваги, колір — знак' : 'товщина — модуль градієнта в останньому batch'}</Label>
-      <Label position={[(NET_X0 + NET_X1) / 2, 11.4, 0]} size={0.8} color={diag === 'overfit' || diag === 'diverged' ? C.err : diag === 'good' ? C.learn : C.ink}>{`Епоха ${epoch}`}</Label>
+      <Label position={[(NET_X0 + NET_X1) / 2, -10, 0]} size={0.46} color={C.dim}>{show === 'weights' ? tr('товщина — модуль ваги, колір — знак') : tr('товщина — модуль градієнта в останньому batch')}</Label>
+      <Label position={[(NET_X0 + NET_X1) / 2, 11.4, 0]} size={0.8} color={diag === 'overfit' || diag === 'diverged' ? C.err : diag === 'good' ? C.learn : C.ink}>{tr`Епоха ${epoch}`}</Label>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.ts';
 import { create } from 'zustand';
 import katex from 'katex';
 import { useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
@@ -39,7 +40,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
     <div role="radiogroup" aria-label={label} className="flex max-w-full gap-0.5 rounded-[10px] bg-fill p-0.5">
       {options.map((o) => (
         <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} title={o.title} onClick={() => onChange(o.value)}
-          className={cx('flex-1 rounded-lg font-medium whitespace-nowrap transition-colors', small ? 'h-6 px-2 text-xs' : 'h-7 px-3 text-[13px]', o.value === value ? 'bg-white/16 text-ink' : 'text-dim hover:text-ink')}>
+          className={cx('flex-1 rounded-lg font-medium whitespace-nowrap transition-colors', small ? 'h-6 px-2 text-xs' : 'h-7 px-3 text-[13px] max-[430px]:px-2', o.value === value ? 'bg-white/16 text-ink' : 'text-dim hover:text-ink')}>
           {o.label}
         </button>
       ))}
@@ -71,7 +72,7 @@ export function Truth({ kind, children }: { kind: 'real' | 'sim'; children: Reac
   return (
     <p className="flex gap-2 text-xs leading-snug text-dim">
       <span className={cx('mt-[5px] size-1.5 shrink-0 rounded-full', kind === 'real' ? 'bg-learn' : 'bg-warn')} />
-      <span><b className={cx('font-medium', kind === 'real' ? 'text-learn' : 'text-warn')}>{kind === 'real' ? 'Реальні обчислення.' : 'Спрощена симуляція.'}</b> {children}</span>
+      <span><b className={cx('font-medium', kind === 'real' ? 'text-learn' : 'text-warn')}>{kind === 'real' ? tr('Реальні обчислення.') : tr('Спрощена симуляція.')}</b> {children}</span>
     </p>
   );
 }
@@ -182,7 +183,7 @@ export function Lab({ title, children, footer, width = 316 }: { title: string; c
   const ref = useInset<HTMLElement>('left'), { lab: open, toggle } = usePanels();
   return (
     <section ref={ref} aria-label={title} style={{ width: open ? width : 'auto' }} className="lab panel pointer-events-auto absolute top-[68px] left-[72px] flex max-h-[calc(100%-172px)] max-w-[calc(100vw-84px)] flex-col">
-      <header className="flex items-center justify-between gap-2 py-1.5 pr-1.5 pl-4"><h2 className="text-[15px] font-semibold">{title}</h2><IconButton icon={open ? 'fold' : 'unfold'} label={open ? 'Згорнути панель (P)' : 'Розгорнути панель (P)'} aria-expanded={open} onClick={toggle} /></header>
+      <header className="flex items-center justify-between gap-2 py-1.5 pr-1.5 pl-4"><h2 className="text-[15px] font-semibold">{title}</h2><IconButton icon={open ? 'fold' : 'unfold'} label={open ? tr('Згорнути панель (P)') : tr('Розгорнути панель (P)')} aria-expanded={open} onClick={toggle} /></header>
       {/* Згорнута панель лишається змонтованою: її стан і програвач працюють далі */}
       <div hidden={!open} className="scroll min-h-0 flex-1 space-y-4 px-4 pb-4">{children}</div>
       {footer && open && <div className="border-t border-line px-4 py-2.5">{footer}</div>}

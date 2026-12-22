@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.ts';
 /** Чесний замір множення матриць у браузері: один потік JavaScript проти GPU через WebGPU. */
 export interface Bench { n: number; cpuMs: number; gpuMs: number | null; note: string | null; maxError: number | null }
 
@@ -15,7 +16,7 @@ const SHADER = (n: number) => `
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function onGpu(a: Float32Array<ArrayBuffer>, b: Float32Array<ArrayBuffer>, n: number): Promise<{ ms: number; c: Float32Array }> {
   const gpu = (navigator as any).gpu, adapter = await gpu?.requestAdapter();
-  if (!adapter) throw new Error('WebGPU недоступний у цьому браузері');
+  if (!adapter) throw new Error(tr('WebGPU недоступний у цьому браузері'));
   const dev = await adapter.requestDevice(), bytes = n * n * 4, STORAGE = 128, COPY_DST = 8, COPY_SRC = 4, MAP_READ = 1;
   try {
     const buf = (usage: number) => dev.createBuffer({ size: bytes, usage }), A = buf(STORAGE | COPY_DST), B = buf(STORAGE | COPY_DST), C = buf(STORAGE | COPY_SRC), R = buf(COPY_DST | MAP_READ);

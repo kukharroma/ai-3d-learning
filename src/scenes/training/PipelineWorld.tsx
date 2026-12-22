@@ -1,4 +1,5 @@
 /** Конвеєр навчання: 19 станцій на чотирьох полицях. Ілюстрації анімовані, числа там, де вони є, справжні. */
+import { tr } from '../../i18n/index.ts';
 import { useMemo } from 'react';
 import { Color } from 'three';
 import { quantize } from '../../engine/memory';
@@ -92,17 +93,17 @@ function Art({ id, m }: { id: string; m: Models }) {
     case 'param-init': return <Swarm n={150} step={init} />;
     case 'pre-training': return <><Wire points={curve[1]} color={C.warn} width={2} opacity={0.9} /><Wire points={curve[0]} color={C.learn} width={2.6} opacity={1} /><Flow points={curve[0]} color={C.learn} count={3} speed={0.14} size={0.55} /><Label position={[1.6, 1.5, 0]} size={0.4} color={C.soft}>{`loss ${m.log.log[0].train.toFixed(2)} → ${last.train.toFixed(2)}`}</Label></>;
     case 'forward': return <MiniNet dir={1} color={C.data} />;
-    case 'loss': return <><HBars position={[-1.1, 0.7, 0]} w={2.8} h={0.9} bars={[{ label: 'ціль', value: 1, text: '1.00', color: C.learn }, { label: 'модель', value: 0.35, text: '0.35', color: C.data }]} /><Label mono position={[0, -1.4, 0]} size={0.62} color={C.err}>−ln 0.35 = 1.05</Label></>;
+    case 'loss': return <><HBars position={[-1.1, 0.7, 0]} w={2.8} h={0.9} bars={[{ label: tr('ціль'), value: 1, text: '1.00', color: C.learn }, { label: tr('модель'), value: 0.35, text: '0.35', color: C.data }]} /><Label mono position={[0, -1.4, 0]} size={0.62} color={C.err}>−ln 0.35 = 1.05</Label></>;
     case 'backprop': return <MiniNet dir={-1} color="#ff6bd0" />;
     case 'gradient-descent': return <><Wire points={valley} color={C.attn} width={2.4} opacity={0.9} /><Swarm n={14} sphere step={roll} /></>;
     case 'adamw': return <>{[0.5, 1.1, 1.7].map((k) => <Wire key={k} points={ring(k * 1.7, k * 0.8)} color={C.dim} opacity={0.4} width={1} />)}<Wire points={zig} color={C.warn} width={1.8} opacity={0.8} /><Wire points={smooth} color={C.learn} width={2.6} opacity={1} /><Flow points={smooth} color={C.learn} count={2} size={0.5} /><Label position={[-1.5, -2.2, 0]} size={0.36} color={C.warn}>SGD</Label><Label position={[1.2, -2.2, 0]} size={0.36} color={C.learn}>AdamW</Label></>;
-    case 'sft': return <><Swarm n={36} step={chat} /><Label position={[0, -2.6, 0]} size={0.36} color={C.dim}>зелені токени дають loss, сірі — ні</Label></>;
-    case 'rlhf': return <><Spin axis="z" speed={-0.4}><Wire points={Array.from({ length: 33 }, (_, i): V3 => [Math.cos((i / 36) * 6.2832) * 2.1, Math.sin((i / 36) * 6.2832) * 2.1, 0])} color={C.warn} opacity={0.6} width={2} /></Spin><Label position={[-1.9, 1.5, 0.2]} size={0.44} color={C.data}>policy</Label><Label position={[1.9, 1.5, 0.2]} size={0.44}>відповідь</Label><Label position={[0, -2.2, 0.2]} size={0.44} color={C.warn}>reward model</Label><Orb r={0.8} color={C.warn} base={0.15} /><Label position={[0, 0, 0.5]} size={0.6}>+0,8</Label></>;
-    case 'dpo': return <>{[1, -1].map((s) => <group key={s} position={[0, s * 1.15, 0]}><Slab size={[5.6, 1.5, 0.3]} color={s > 0 ? C.learn : C.err} /><Label position={[0, 0, 0.3]} size={0.42} billboard={false}>{s > 0 ? 'краща відповідь ↑' : 'гірша відповідь ↓'}</Label></group>)}</>;
+    case 'sft': return <><Swarm n={36} step={chat} /><Label position={[0, -2.6, 0]} size={0.36} color={C.dim}>{tr('зелені токени дають loss, сірі — ні')}</Label></>;
+    case 'rlhf': return <><Spin axis="z" speed={-0.4}><Wire points={Array.from({ length: 33 }, (_, i): V3 => [Math.cos((i / 36) * 6.2832) * 2.1, Math.sin((i / 36) * 6.2832) * 2.1, 0])} color={C.warn} opacity={0.6} width={2} /></Spin><Label position={[-1.9, 1.5, 0.2]} size={0.44} color={C.data}>policy</Label><Label position={[1.9, 1.5, 0.2]} size={0.44}>{tr('відповідь')}</Label><Label position={[0, -2.2, 0.2]} size={0.44} color={C.warn}>reward model</Label><Orb r={0.8} color={C.warn} base={0.15} /><Label position={[0, 0, 0.5]} size={0.6}>+0.8</Label></>;
+    case 'dpo': return <>{[1, -1].map((s) => <group key={s} position={[0, s * 1.15, 0]}><Slab size={[5.6, 1.5, 0.3]} color={s > 0 ? C.learn : C.err} /><Label position={[0, 0, 0.3]} size={0.42} billboard={false}>{s > 0 ? tr('краща відповідь ↑') : tr('гірша відповідь ↓')}</Label></group>)}</>;
     case 'evaluation': return <HBars position={[-1, 0, 0]} w={2.8} h={1.1} bars={[{ label: 'train', value: Math.min(1, last.train / 0.12), text: last.train.toFixed(3), color: C.learn }, { label: 'val', value: Math.min(1, last.val / 0.12), text: last.val.toFixed(3), color: C.warn }]} />;
     case 'quantization': return <>{[fp, q4].map((d, i) => <Heat key={i} data={d} rows={8} cols={8} cell={0.32} gap={0.05} depth={0.4} position={[i ? 1.75 : -1.75, 0.2, 0]} />)}<Label position={[-1.75, -1.8, 0]} size={0.38} color={C.soft}>FP32</Label><Label position={[1.75, -1.8, 0]} size={0.38} color={C.learn}>INT3</Label></>;
-    case 'deployment': return <>{[-1, 0, 1].map((i) => <group key={i} position={[0.9, i * 1.7, 0]}><Slab size={[1.7, 1.2, 1]} color={C.learn} /><Label position={[0, 0, 0.6]} size={0.34} billboard={false}>репліка</Label></group>)}<Swarm n={14} sphere step={serve} /></>;
-    case 'inference': return <><MiniNet dir={1} color={C.learn} /><Label position={[0, -2.5, 0]} size={0.38} color={C.dim}>ваги не змінюються</Label></>;
+    case 'deployment': return <>{[-1, 0, 1].map((i) => <group key={i} position={[0.9, i * 1.7, 0]}><Slab size={[1.7, 1.2, 1]} color={C.learn} /><Label position={[0, 0, 0.6]} size={0.34} billboard={false}>{tr('репліка')}</Label></group>)}<Swarm n={14} sphere step={serve} /></>;
+    case 'inference': return <><MiniNet dir={1} color={C.learn} /><Label position={[0, -2.5, 0]} size={0.38} color={C.dim}>{tr('ваги не змінюються')}</Label></>;
     default: return null;
   }
 }
@@ -125,8 +126,8 @@ export function PipelineWorld() {
       })}
       {/* Цикл навчання: AdamW → знову прямий прохід */}
       <Link points={arc([TRAIN_POS.adamw[0], 2.6, 0], [TRAIN_POS.forward[0], 2.6, 0], [0, -1.3, 0])} color={C.attn} count={8} speed={0.16} />
-      <Label position={[TRAIN_POS['gradient-descent'][0] - 4.5, 0.75, 0]} size={0.46} color={C.attn}>{`цикл повторюється: у міні-GPT — ${m.log.steps} кроків`}</Label>
-      {TRAIN_ORDER.map((id) => <Station key={id} at={TRAIN_POS[id]} size={[7.2, 5.9]} title={TERM_BY_ID[id].title} sub={TERM_BY_ID[id].uk} term={id} color={TRAIN_PHASES.find((p) => (p.ids as readonly string[]).includes(id))!.color} active={active === id}><Art id={id} m={m} /></Station>)}
+      <Label position={[TRAIN_POS['gradient-descent'][0] - 4.5, 0.75, 0]} size={0.46} color={C.attn}>{tr`цикл повторюється: у міні-GPT — ${m.log.steps} кроків`}</Label>
+      {TRAIN_ORDER.map((id) => <Station key={id} at={TRAIN_POS[id]} size={[7.2, 5.9]} title={TERM_BY_ID[id].title} sub={TERM_BY_ID[id].sub} term={id} color={TRAIN_PHASES.find((p) => (p.ids as readonly string[]).includes(id))!.color} active={active === id}><Art id={id} m={m} /></Station>)}
     </>
   );
 }

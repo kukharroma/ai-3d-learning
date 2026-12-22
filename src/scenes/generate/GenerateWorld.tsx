@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { InstancedMesh, type MeshBasicMaterial, Object3D, Color } from 'three';
@@ -57,7 +58,7 @@ function Tower({ m, run }: { m: Models; run: Run }) {
   const text = m.tok.decode(run.steps.slice(0, gen).map((x) => x.picked.id));
   return (
     <>
-      <Label position={[LAST_X - ((VISIBLE - 1) * COL) / 2, 16.4, 0]} size={0.44} color={C.dim}>Згенерований текст</Label>
+      <Label position={[LAST_X - ((VISIBLE - 1) * COL) / 2, 16.4, 0]} size={0.44} color={C.dim}>{tr('Згенерований текст')}</Label>
       <Label position={[LAST_X - ((VISIBLE - 1) * COL) / 2, 15.8, 0]} size={0.62} maxWidth={26} anchorY="top" color={C.ink}>{(text || '…') + (eos ? '  ■' : '')}</Label>
       {/* Токени входу */}
       {shown.map((id, i) => {
@@ -70,25 +71,25 @@ function Tower({ m, run }: { m: Models; run: Run }) {
           </Glide>
         );
       })}
-      {off > 0 && <Label position={[LAST_X - VISIBLE * COL + 0.2, 0, 0]} anchor="right" size={0.42} color={C.dim}>{`ще ${off} ←`}</Label>}
+      {off > 0 && <Label position={[LAST_X - VISIBLE * COL + 0.2, 0, 0]} anchor="right" size={0.42} color={C.dim}>{tr`ще ${off} ←`}</Label>}
       <KvCells count={n} fresh={fresh} />
-      {[1, 2, 3, 4].map((l) => <Label key={l} position={[LAST_X - VISIBLE * COL + 0.1, l * LAYER_H, 0]} anchor="right" size={0.46} color={C.attn}>{`Шар ${l}`}</Label>)}
+      {[1, 2, 3, 4].map((l) => <Label key={l} position={[LAST_X - VISIBLE * COL + 0.1, l * LAYER_H, 0]} anchor="right" size={0.46} color={C.attn}>{tr`Шар ${l}`}</Label>)}
       {beams.map((layer, li) => layer.map((b) => <Wire key={`${gen}-${li}-${b.i}`} points={b.pts} color={C.attn} opacity={Math.min(1, 0.12 + b.w)} width={0.8 + b.w * 4} />))}
-      <Label position={[LAST_X - ((VISIBLE - 1) * COL) / 2, -1.6, 0]} size={0.46} color={C.soft}>{gen === 0 ? `Prefill: ${s.trace.T} токенів проходять паралельно` : `Decode: 1 новий токен, ${s.trace.pos0} узято з KV cache`}</Label>
+      <Label position={[LAST_X - ((VISIBLE - 1) * COL) / 2, -1.6, 0]} size={0.46} color={C.soft}>{gen === 0 ? tr`Prefill: ${s.trace.T} токенів проходять паралельно` : tr`Decode: 1 новий токен, ${s.trace.pos0} узято з KV cache`}</Label>
 
       {/* Розподіл і вибір */}
       <Link points={arc([LAST_X + 0.5, 4 * LAYER_H, 0], [DIST_X - 1.4, 8, 0], [0.6, 0.6, 0])} color={C.learn} count={4} />
-      <Station at={[DIST_X + 5, 6, 0]} size={[13, 11.4]} title="Наступний токен" sub={`кандидатів після відсікання: ${s.dist.kept} з ${s.dist.ranked.length}`} term="sampling" color={C.learn} active={!!selected && ['sampling', 'temperature', 'top-k', 'top-p'].includes(selected)}>
-        <HBars position={[-2.4, 0, 0]} w={6.2} h={1.02} bars={top.map((c) => ({ label: tok(c.id), value: c.keptP ? c.final : c.tempered, ghost: c.base, text: c.keptP ? pct(c.final) : 'відсічено', color: c.id === s.picked.id ? C.learn : C.data, dim: !c.keptP }))} />
+      <Station at={[DIST_X + 5, 6, 0]} size={[13, 11.4]} title={tr("Наступний токен")} sub={tr`кандидатів після відсікання: ${s.dist.kept} з ${s.dist.ranked.length}`} term="sampling" color={C.learn} active={!!selected && ['sampling', 'temperature', 'top-k', 'top-p'].includes(selected)}>
+        <HBars position={[-2.4, 0, 0]} w={6.2} h={1.02} bars={top.map((c) => ({ label: tok(c.id), value: c.keptP ? c.final : c.tempered, ghost: c.base, text: c.keptP ? pct(c.final) : tr('відсічено'), color: c.id === s.picked.id ? C.learn : C.data, dim: !c.keptP }))} />
       </Station>
       <group position={[DIST_X + 5, -2.6, 0]}>
         <Spin speed={0.5}><Orb r={1.25} color={eos ? C.warn : C.learn} opacity={1.2} base={0.12} /></Spin>
         <Label mono size={0.5} position={[0, 0, 0.6]}>{tok(s.picked.id)}</Label>
-        <Label size={0.4} color={C.dim} position={[1.6, 0, 0]} anchor="left">{`випало ${s.picked.roll.toFixed(3)}`}</Label>
+        <Label size={0.4} color={C.dim} position={[1.6, 0, 0]} anchor="left">{tr`випало ${s.picked.roll.toFixed(3)}`}</Label>
       </group>
       <Link points={[[DIST_X + 5, 0.1, 0], [DIST_X + 5, -1.3, 0]]} color={C.learn} count={2} />
       <Link points={[[DIST_X + 3.7, -2.6, 0], [LAST_X + 4, -3.2, 0], [LAST_X, -2.6, 0], [LAST_X, -0.5, 0]] as V3[]} color={eos ? C.warn : C.learn} active={!eos} count={5} />
-      {eos && <Label position={[LAST_X + 3, -4.2, 0]} size={0.44} color={C.warn}>{'<eos>: генерацію завершено'}</Label>}
+      {eos && <Label position={[LAST_X + 3, -4.2, 0]} size={0.44} color={C.warn}>{tr('<eos>: генерацію завершено')}</Label>}
     </>
   );
 }

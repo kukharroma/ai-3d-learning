@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Color, type Group, type Mesh, type MeshBasicMaterial } from 'three';
@@ -33,25 +34,25 @@ function Server() {
   return (
     <>
       <group position={[-0.5, 0.6, -4]}><Slab size={[50, 25, 0.3]} color="#1b2a5a" opacity={0.25} /></group>
-      <Part at={[-13, 5.8, 0.6]} size={[9, 6, 0.8]} title="CPU" sub="8 потужних ядер, кожне робить своє" term="cpu" color={C.data}>
+      <Part at={[-13, 5.8, 0.6]} size={[9, 6, 0.8]} title="CPU" sub={tr("8 потужних ядер, кожне робить своє")} term="cpu" color={C.data}>
         <Swarm n={8} step={(i, t, o) => { const on = Math.floor(t * 5 + i * 2.7) % 5 < 2; o.p = [((i % 4) - 1.5) * 2, i < 4 ? 1.25 : -1.25, 0.8]; o.s = [1.6, 1.9, 0.6 + (on ? 0.5 : 0)]; o.c.copy(DATA).multiplyScalar(on ? 1.1 : 0.28); }} />
       </Part>
-      <Part at={[-13, -6, 0.6]} size={[9, 4.6, 0.6]} title="RAM" sub="велика, але повільна для LLM" term="ram" color={C.warn}>
+      <Part at={[-13, -6, 0.6]} size={[9, 4.6, 0.6]} title="RAM" sub={tr("велика, але повільна для LLM")} term="ram" color={C.warn}>
         {[0, 1, 2, 3].map((i) => <group key={i} position={[(i - 1.5) * 2, 0, 0.9]}><Slab size={[0.5, 4, 1.6]} color={C.warn} opacity={0.9} /></group>)}
       </Part>
-      <Part at={[9.5, 0, 0.6]} size={[22, 14.5, 0.8]} title="GPU" sub="тисячі простих блоків працюють синхронно" term="gpu" color={C.learn}>
+      <Part at={[9.5, 0, 0.6]} size={[22, 14.5, 0.8]} title="GPU" sub={tr("тисячі простих блоків працюють синхронно")} term="gpu" color={C.learn}>
         <Swarm n={240} step={(i, t, o) => { const c = i % 20, r = Math.floor(i / 20), w = Math.max(0, Math.sin(t * 2.6 - r * 0.32)); o.p = [(c - 9.5) * 0.62, (r - 5.5) * 0.98, 0.7]; o.s = [0.5, 0.82, 0.2 + w * 0.5]; o.c.copy(LEARN).multiplyScalar(0.2 + w * 0.85); }} />
         {[-1, 1].map((s) => [0, 1, 2].map((k) => (
           <group key={`${s}${k}`} position={[s * 8.9, (k - 1) * 4.4, 0.9]}><Pick term="vram">{(h) => <><Slab size={[2.7, 3.4, 1.4]} color={C.attn} hover={h} active opacity={0.95} /><Label position={[0, 0, 0.9]} size={0.46} billboard={false}>VRAM</Label></>}</Pick>
             {[-0.8, 0, 0.8].map((y) => <Link key={y} points={[[-s * 1.4, y, 0.2], [-s * 2.7, y, 0.2]]} color={C.attn} count={3} speed={1.5} size={0.4} width={3} opacity={0.6} />)}
           </group>
         )))}
-        <Label position={[0, -6.55, 0.8]} size={0.42} color={C.attn}>VRAM ↔ кристал: ≈ 1–3 ТБ/с</Label>
+        <Label position={[0, -6.55, 0.8]} size={0.42} color={C.attn}>{tr('VRAM ↔ кристал: ≈ 1–3 ТБ/с')}</Label>
       </Part>
-      <Pick term="cuda" position={[-4.9, 5.8, 0.9]}>{(h) => <><Slab size={[4.4, 1.7, 0.5]} color={C.learn} active={h} /><Label position={[0, 0.2, 0.4]} size={0.52} billboard={false}>CUDA</Label><Label position={[0, -0.42, 0.4]} size={0.28} color={C.soft} billboard={false}>команди для GPU</Label></>}</Pick>
+      <Pick term="cuda" position={[-4.9, 5.8, 0.9]}>{(h) => <><Slab size={[4.4, 1.7, 0.5]} color={C.learn} active={h} /><Label position={[0, 0.2, 0.4]} size={0.52} billboard={false}>CUDA</Label><Label position={[0, -0.42, 0.4]} size={0.28} color={C.soft} billboard={false}>{tr('команди для GPU')}</Label></>}</Pick>
       <Link points={[[-8.4, 5.8, 0.9], [-7.1, 5.8, 0.9]]} color={C.learn} count={2} speed={0.6} /><Link points={[[-2.7, 5.8, 0.9], [-1.4, 5.8, 0.9]]} color={C.learn} count={2} speed={0.6} />
-      <Link points={[[-8.4, -5, 0.9], [-1.4, -3, 0.9]]} color={C.warn} count={3} speed={0.25} width={1.6} /><Label position={[-4.9, -5.6, 0.9]} size={0.42} color={C.warn}>PCIe: ≈ 60 ГБ/с</Label>
-      <Link points={[[-13, 2.7, 0.9], [-13, -3.2, 0.9]]} color={C.data} count={3} width={2} /><Label position={[-12.6, 0.1, 0.9]} anchor="left" size={0.42} color={C.data}>≈ 90 ГБ/с</Label>
+      <Link points={[[-8.4, -5, 0.9], [-1.4, -3, 0.9]]} color={C.warn} count={3} speed={0.25} width={1.6} /><Label position={[-4.9, -5.6, 0.9]} size={0.42} color={C.warn}>{tr('PCIe: ≈ 60 ГБ/с')}</Label>
+      <Link points={[[-13, 2.7, 0.9], [-13, -3.2, 0.9]]} color={C.data} count={3} width={2} /><Label position={[-12.6, 0.1, 0.9]} anchor="left" size={0.42} color={C.data}>{tr('≈ 90 ГБ/с')}</Label>
     </>
   );
 }
@@ -75,13 +76,13 @@ function MatMul({ m, run }: { m: Models; run: Run }) {
   const Nums = ({ d, rows, cols }: { d: Float32Array; rows: number; cols: number }) => <>{Array.from(d, (v, i) => <Label key={i} mono position={[((i % cols) - (cols - 1) / 2) * 1.49, ((rows - 1) / 2 - Math.floor(i / cols)) * 1.49, 1.15]} size={0.38} color="#ffffff">{v ? n2(v) : ''}</Label>)}</>;
   return (
     <>
-      <group position={[-6.2, -3.4, 0]}><Pick term="matmul"><Label position={[0, 3.8, 0]} size={0.75}>A: вектори токенів</Label></Pick><Heat data={A} rows={R} cols={K} {...heat} mask={maskA} /><Nums d={A} rows={R} cols={K} /></group>
-      <group position={[4, 6, 0]}><Pick term="weights-biases"><Label position={[0, 5.4, 0]} size={0.75}>{`B: фрагмент W_Q, шар ${layer + 1}`}</Label></Pick><Heat data={B} rows={K} cols={N} {...heat} mask={maskB} /><Nums d={B} rows={K} cols={N} /></group>
+      <group position={[-6.2, -3.4, 0]}><Pick term="matmul"><Label position={[0, 3.8, 0]} size={0.75}>{tr('A: вектори токенів')}</Label></Pick><Heat data={A} rows={R} cols={K} {...heat} mask={maskA} /><Nums d={A} rows={R} cols={K} /></group>
+      <group position={[4, 6, 0]}><Pick term="weights-biases"><Label position={[0, 5.4, 0]} size={0.75}>{tr`B: фрагмент W_Q, шар ${layer + 1}`}</Label></Pick><Heat data={B} rows={K} cols={N} {...heat} mask={maskB} /><Nums d={B} rows={K} cols={N} /></group>
       <group position={[4, -3.4, 0]}><Heat data={shown} rows={R} cols={N} {...heat} max={Math.max(...P.map(Math.abs))} /><Nums d={shown} rows={R} cols={N} /><Frame3D size={[6.2, 6.2, 0.2]} color={C.learn} opacity={0.7} /><Label position={[0, -3.8, 0]} size={0.7} color={C.learn}>C = A · B</Label></group>
       {tile
-        ? <Pick term="tensor-cores"><Label position={[-6.2, 4.6, 0]} size={0.62} maxWidth={11} color={C.learn}>Tensor Core множить усю плитку за один крок: 96 множень і додавань разом</Label></Pick>
+        ? <Pick term="tensor-cores"><Label position={[-6.2, 4.6, 0]} size={0.62} maxWidth={11} color={C.learn}>{tr('Tensor Core множить усю плитку за один крок: 96 множень і додавань разом')}</Label></Pick>
         : <Label mono position={[-6.2, 4.6, 0]} size={0.44} maxWidth={11.5} color={C.soft}>{`C[${r}][${c}] = ${Array.from({ length: K }, (_, k) => `${n2(A[r * K + k])}·${n2(B[k * N + c])}`).join(' + ')} = ${n2(P[cell])}`}</Label>}
-      <Label position={[0, -8.6, 0]} size={0.42} color={C.dim}>справжні числа міні-GPT; показано 6 із 96 вимірів, тому це частина суми</Label>
+      <Label position={[0, -8.6, 0]} size={0.42} color={C.dim}>{tr('справжні числа міні-GPT; показано 6 із 96 вимірів, тому це частина суми')}</Label>
     </>
   );
 }
@@ -97,13 +98,13 @@ function Cluster() {
           <Frame3D size={[7.4, 12.6, 2.4]} color={HUES[g]} opacity={0.6} /><Label position={[0, 7.2, 0]} size={0.72} color={HUES[g]}>{`GPU ${g + 1}`}</Label>
           {Array.from({ length: L }, (_, l) => {
             const w = mode === 'tensor' ? 1.5 : 6.2, y = (l - (L - 1) / 2) * H * 1.18;
-            return <group key={l}><group position={[0, y, 0]}><Frame3D size={[6.2, H * 0.86, 0]} color={C.dim} opacity={0.22} /></group><group position={[mode === 'tensor' ? (g - 1.5) * 1.55 : 0, y, 0]}><Slab size={[w, H * 0.86, 1.3]} color={HUES[g]} dim={!owns(g, l)} opacity={owns(g, l) ? 0.95 : 0.12} /></group>{owns(g, l) && mode !== 'tensor' && <Label position={[0, y, 0.8]} size={0.4} billboard={false}>{`шар ${l + 1}`}</Label>}</group>;
+            return <group key={l}><group position={[0, y, 0]}><Frame3D size={[6.2, H * 0.86, 0]} color={C.dim} opacity={0.22} /></group><group position={[mode === 'tensor' ? (g - 1.5) * 1.55 : 0, y, 0]}><Slab size={[w, H * 0.86, 1.3]} color={HUES[g]} dim={!owns(g, l)} opacity={owns(g, l) ? 0.95 : 0.12} /></group>{owns(g, l) && mode !== 'tensor' && <Label position={[0, y, 0.8]} size={0.4} billboard={false}>{tr`шар ${l + 1}`}</Label>}</group>;
           })}
           {mode !== 'pipeline' && <><Link points={[[0, -9.6, 0], [0, -6.6, 0]]} color={mode === 'data' ? HUES[g] : C.data} count={3} /><Link points={[[0, 6.5 + 1.4, 0], [0, 10, 0]]} color={C.learn} count={2} opacity={0.2} /></>}
-          {mode === 'data' && <Label position={[0, -10.3, 0]} size={0.46} color={HUES[g]}>{`batch ${g + 1} з 4`}</Label>}
+          {mode === 'data' && <Label position={[0, -10.3, 0]} size={0.46} color={HUES[g]}>{tr`batch ${g + 1} з 4`}</Label>}
         </group>
       ))}
-      {mode === 'tensor' && <Label position={[0, -10.3, 0]} size={0.5} color={C.data}>той самий batch іде на всі GPU</Label>}
+      {mode === 'tensor' && <Label position={[0, -10.3, 0]} size={0.5} color={C.data}>{tr('той самий batch іде на всі GPU')}</Label>}
       {mode === 'pipeline' && <><Link points={[[X[0], -9.6, 0], [X[0], -6.6, 0]]} color={C.data} count={3} /><Label position={[X[0], -10.3, 0]} size={0.46} color={C.data}>batch</Label></>}
       {X.slice(1).map((x, g) => {
         const a = X[g] + 3.8, b = x - 3.8;
@@ -111,7 +112,7 @@ function Cluster() {
         const ys = mode === 'tensor' ? Array.from({ length: L }, (_, l) => (l - (L - 1) / 2) * H * 1.18) : [9.4];
         return ys.map((y) => <group key={`${g}${y}`}><Link points={[[a - (mode === 'data' ? 3 : 0), y, 0.3], [b + (mode === 'data' ? 3 : 0), y, 0.3]]} color={mode === 'data' ? C.learn : C.warn} count={2} speed={0.7} width={2} /><Link points={[[b + (mode === 'data' ? 3 : 0), y, -0.3], [a - (mode === 'data' ? 3 : 0), y, -0.3]]} color={mode === 'data' ? C.learn : C.warn} count={2} speed={0.7} width={1} opacity={0.15} /></group>);
       })}
-      <Label position={[0, 11.4, 0]} size={0.6} color={mode === 'tensor' ? C.warn : C.learn}>{{ data: 'all-reduce: GPU усереднюють градієнти після кожного кроку', tensor: 'GPU обмінюються частинами результату в кожному шарі', pipeline: 'активації переходять до наступної GPU на межі шарів' }[mode]}</Label>
+      <Label position={[0, 11.4, 0]} size={0.6} color={mode === 'tensor' ? C.warn : C.learn}>{{ data: tr('all-reduce: GPU усереднюють градієнти після кожного кроку'), tensor: tr('GPU обмінюються частинами результату в кожному шарі'), pipeline: tr('активації переходять до наступної GPU на межі шарів') }[mode]}</Label>
     </>
   );
 }
@@ -136,13 +137,13 @@ function Serving() {
   });
   return (
     <>
-      <Pick term="batching"><Label position={[0, 10, 0]} size={0.95}>{batching === 'static' ? 'Статичний batch' : 'Continuous batching'}</Label></Pick>
-      <Label position={[0, 9.1, 0]} size={0.46} color={C.dim}>рядок — слот GPU, блок — відповідь одного користувача, ширина — її довжина</Label>
-      {Array.from({ length: width }, (_, i) => <group key={i} position={[0, ((width - 1) / 2 - i) * (h + 0.35), 0]}><Slab size={[W, h, 0.2]} color={C.dim} opacity={0.35} /><Label position={[-W / 2 - 0.5, 0, 0]} anchor="right" size={0.46} color={C.soft}>{`слот ${i + 1}`}</Label></group>)}
+      <Pick term="batching"><Label position={[0, 10, 0]} size={0.95}>{batching === 'static' ? tr('Статичний batch') : 'Continuous batching'}</Label></Pick>
+      <Label position={[0, 9.1, 0]} size={0.46} color={C.dim}>{tr('рядок — слот GPU, блок — відповідь одного користувача, ширина — її довжина')}</Label>
+      {Array.from({ length: width }, (_, i) => <group key={i} position={[0, ((width - 1) / 2 - i) * (h + 0.35), 0]}><Slab size={[W, h, 0.2]} color={C.dim} opacity={0.35} /><Label position={[-W / 2 - 0.5, 0, 0]} anchor="right" size={0.46} color={C.soft}>{tr`слот ${i + 1}`}</Label></group>)}
       <group ref={bars}>{s.slots.map((x) => <group key={`${batching}${x.id}`} position={[0, ((width - 1) / 2 - x.slot) * (h + 0.35), 0.4]}><mesh scale={[0.0001, h * 0.82, 0.8]} raycast={() => null}><boxGeometry /><meshBasicMaterial color={HUES[x.id % HUES.length]} transparent toneMapped={false} /></mesh></group>)}</group>
       <group ref={cursor}><Slab size={[0.09, 14.5, 1.6]} color="#ffffff" active /></group>
-      <Label position={[0, -8.6, 0]} size={0.62} color={s.utilization > 0.8 ? C.learn : C.warn}>{`GPU зайнята на ${Math.round(s.utilization * 100)} %, усе готово за ${s.total} кроків`}</Label>
-      <Pick term="inference-server"><Label position={[0, -9.7, 0]} size={0.44} color={C.dim}>темні проміжки — слоти, що чекають без роботи</Label></Pick>
+      <Label position={[0, -8.6, 0]} size={0.62} color={s.utilization > 0.8 ? C.learn : C.warn}>{tr`GPU зайнята на ${Math.round(s.utilization * 100)} %, усе готово за ${s.total} кроків`}</Label>
+      <Pick term="inference-server"><Label position={[0, -9.7, 0]} size={0.44} color={C.dim}>{tr('темні проміжки — слоти, що чекають без роботи')}</Label></Pick>
     </>
   );
 }
@@ -153,7 +154,7 @@ function Column({ x, parts, max, title, sub, cap, ok }: { x: number; parts: { v:
   return (
     <group position={[x, -6.5, 0]}>
       <group ref={g}>{parts.map((p, i) => <mesh key={i} raycast={() => null} scale={[2.4, 0.02, 1.6]}><boxGeometry /><meshBasicMaterial color={p.color} transparent toneMapped={false} /></mesh>)}</group>
-      {cap && parts[0].v / max > 1.15 && <Label position={[0, H * 1.15 + 0.6, 0]} size={0.36} color={C.dim}>обрізано ↑</Label>}
+      {cap && parts[0].v / max > 1.15 && <Label position={[0, H * 1.15 + 0.6, 0]} size={0.36} color={C.dim}>{tr('обрізано ↑')}</Label>}
       <Label position={[0, -0.7, 0]} size={0.42} maxWidth={3.4} anchorY="top" color={cap ? (ok ? C.learn : C.err) : C.ink}>{title}</Label><Label mono position={[0, -2.2, 0]} size={0.4} color={C.dim}>{sub}</Label>
     </group>
   );
@@ -169,17 +170,17 @@ function Memory() {
   const max = Math.max(r.total, 24 * GIB), parts = h.mode === 'training' ? [{ v: r.weights, color: C.data }, { v: r.optimizer, color: C.attn }, { v: r.overhead, color: C.dim }] : [{ v: r.weights, color: C.data }, { v: r.kv, color: C.warn }, { v: r.overhead, color: C.dim }];
   return (
     <>
-      <Pick term="number-formats"><Label position={[-19, 7.6, 0]} anchor="left" size={0.85}>{`Число ${String(h.number)} у пам’яті`}</Label></Pick>
+      <Pick term="number-formats"><Label position={[-19, 7.6, 0]} anchor="left" size={0.85}>{tr`Число ${String(h.number)} у пам’яті`}</Label></Pick>
       {rows.map((x, i) => (
         <group key={x.k} position={[-19, 5.4 - i * 2.4, 0]}>
-          <Label position={[0, 0.85, 0]} anchor="left" size={0.5} color={x.k === h.precision ? '#ffffff' : C.soft}>{`${x.k}, ${x.bits.length} біт`}</Label><Label mono position={[18.2, 0.85, 0]} anchor="right" size={0.42} color={C.soft}>{String(+x.value.toPrecision(9))}</Label>
+          <Label position={[0, 0.85, 0]} anchor="left" size={0.5} color={x.k === h.precision ? '#ffffff' : C.soft}>{tr`${x.k}, ${x.bits.length} біт`}</Label><Label mono position={[18.2, 0.85, 0]} anchor="right" size={0.42} color={C.soft}>{String(+x.value.toPrecision(9))}</Label>
           <Swarm n={x.bits.length} step={(b, _, o) => { const on = x.bits[b] === '1', part = x.exp < 0 ? LEARN : b === 0 ? WARN : b <= x.exp ? ATTN : DATA; o.p = [0.26 + b * 0.57, 0, on ? 0.2 : 0]; o.s = [0.48, 0.8, on ? 0.7 : 0.25]; o.c.copy(DIM).lerp(part, on ? 1 : 0.28); }} />
         </group>
       ))}
-      {([['знак', C.warn], ['порядок', C.attn], ['мантиса', C.data], ['ціле', C.learn]] as const).map(([t, c], i) => <Label key={t} position={[-19 + i * 3.4, -6.4, 0]} anchor="left" size={0.42} color={c}>{t}</Label>)}
+      {([[tr('знак'), C.warn], [tr('порядок'), C.attn], [tr('мантиса'), C.data], [tr('ціле'), C.learn]] as const).map(([t, c], i) => <Label key={t} position={[-19 + i * 3.4, -6.4, 0]} anchor="left" size={0.42} color={c}>{t}</Label>)}
       <Label position={[11, 8.6, 0]} size={0.72}>{`${model.name}: ${formatBytes(r.total)}`}</Label>
-      <Column x={4} parts={parts} max={max} title={h.mode === 'training' ? 'навчання' : `${model.name} ${h.precision}`} sub={formatBytes(r.total)} />
-      {DEVICES.slice(0, 3).map((d, i) => <Column key={d.name} x={9 + i * 4.3} parts={[{ v: d.memory * d.usable * GIB, color: d.memory * d.usable * GIB >= r.total ? C.learn : C.err }]} max={max} title={d.name.split(',')[0]} sub={`${Math.round(d.memory * d.usable)} ГБ`} cap ok={d.memory * d.usable * GIB >= r.total} />)}
+      <Column x={4} parts={parts} max={max} title={h.mode === 'training' ? tr('навчання') : `${model.name} ${h.precision}`} sub={formatBytes(r.total)} />
+      {DEVICES.slice(0, 3).map((d, i) => <Column key={d.name} x={9 + i * 4.3} parts={[{ v: d.memory * d.usable * GIB, color: d.memory * d.usable * GIB >= r.total ? C.learn : C.err }]} max={max} title={d.name.split(',')[0]} sub={tr`${Math.round(d.memory * d.usable)} ГБ`} cap ok={d.memory * d.usable * GIB >= r.total} />)}
     </>
   );
 }

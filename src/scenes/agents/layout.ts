@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import type { Anchor, V3 } from '../../three/camera';
 import type { Tone } from '../../three/palette';
 import type { Glyph } from '../atlas/levels';
@@ -6,22 +7,22 @@ export interface AgentNode { id: string; label: string; sub: string; term: strin
 const n = (id: string, label: string, sub: string, term: string, pos: V3, r: number, tone: Tone, glyph: Glyph): AgentNode => ({ id, label, sub, term, pos, r, tone, glyph });
 
 export const AGENT_NODES: AgentNode[] = [
-  n('user', 'Користувач', 'ставить мету', 'prompt', [-24, 4, 0], 1.4, 'soft', 'orb'),
-  n('guard', 'Guardrails', 'перевіряє вхід і дії', 'guardrails', [-16, 4, 0], 1.5, 'err', 'loop'),
-  n('orch', 'Orchestrator', 'цикл агента', 'orchestrator', [-6, 4, 0], 2.4, 'attn', 'net'),
-  n('llm', 'LLM', 'вирішує, що далі', 'llm', [-6, 14, 0], 2.2, 'data', 'chain'),
-  n('planner', 'Planner', 'список кроків', 'planner', [-16, 12.5, 0], 1.5, 'attn', 'chain'),
-  n('memory', 'Memory', 'нотатки між сесіями', 'agent-memory', [-16, -5, 0], 1.5, 'warn', 'grid'),
-  n('rag', 'RAG', 'пошук за змістом', 'rag', [-9, -11, 0], 1.4, 'data', 'cloud'),
-  n('vdb', 'Vector Database', 'індекс документів', 'vector-db', [-17.5, -13.5, 0], 1.3, 'data', 'grid'),
-  n('mcp', 'MCP', 'спільний протокол', 'mcp', [6, 4, 0], 1.7, 'learn', 'cube'),
-  n('tools', 'Tools', 'реєстр інструментів', 'tools', [6, 13, 0], 1.5, 'learn', 'cube'),
-  n('fs', 'File System', 'читання і запис файлів', 'tools', [17, 14, 0], 1.3, 'learn', 'stack'),
+  n('user', tr('Користувач'), tr('ставить мету'), 'prompt', [-24, 4, 0], 1.4, 'soft', 'orb'),
+  n('guard', 'Guardrails', tr('перевіряє вхід і дії'), 'guardrails', [-16, 4, 0], 1.5, 'err', 'loop'),
+  n('orch', 'Orchestrator', tr('цикл агента'), 'orchestrator', [-6, 4, 0], 2.4, 'attn', 'net'),
+  n('llm', 'LLM', tr('вирішує, що далі'), 'llm', [-6, 14, 0], 2.2, 'data', 'chain'),
+  n('planner', 'Planner', tr('список кроків'), 'planner', [-16, 12.5, 0], 1.5, 'attn', 'chain'),
+  n('memory', 'Memory', tr('нотатки між сесіями'), 'agent-memory', [-16, -5, 0], 1.5, 'warn', 'grid'),
+  n('rag', 'RAG', tr('пошук за змістом'), 'rag', [-9, -11, 0], 1.4, 'data', 'cloud'),
+  n('vdb', 'Vector Database', tr('індекс документів'), 'vector-db', [-17.5, -13.5, 0], 1.3, 'data', 'grid'),
+  n('mcp', 'MCP', tr('спільний протокол'), 'mcp', [6, 4, 0], 1.7, 'learn', 'cube'),
+  n('tools', 'Tools', tr('реєстр інструментів'), 'tools', [6, 13, 0], 1.5, 'learn', 'cube'),
+  n('fs', 'File System', tr('читання і запис файлів'), 'tools', [17, 14, 0], 1.3, 'learn', 'stack'),
   n('code', 'Code Execution', 'sandbox: mvn test', 'code-execution', [20, 7, 0], 1.5, 'learn', 'bars'),
-  n('api', 'APIs', 'Git, Jira, реєстри', 'apis', [20, -0.5, 0], 1.3, 'learn', 'chain'),
-  n('browser', 'Browser', 'документація в мережі', 'browser', [16, -7, 0], 1.3, 'learn', 'grid'),
-  n('human', 'Human-in-the-loop', 'схвалює ризикове', 'hitl', [-6, -4.5, 0], 1.4, 'warn', 'orb'),
-  n('multi', 'Multi-Agent', 'субагент-рецензент', 'multi-agent', [5, -11, 0], 1.6, 'attn', 'net'),
+  n('api', 'APIs', tr('Git, Jira, реєстри'), 'apis', [20, -0.5, 0], 1.3, 'learn', 'chain'),
+  n('browser', 'Browser', tr('документація в мережі'), 'browser', [16, -7, 0], 1.3, 'learn', 'grid'),
+  n('human', 'Human-in-the-loop', tr('схвалює ризикове'), 'hitl', [-6, -4.5, 0], 1.4, 'warn', 'orb'),
+  n('multi', 'Multi-Agent', tr('субагент-рецензент'), 'multi-agent', [5, -11, 0], 1.6, 'attn', 'net'),
 ];
 export const AGENT_BY_ID: Record<string, AgentNode> = Object.fromEntries(AGENT_NODES.map((x) => [x.id, x]));
 export const AGENT_EDGES: [string, string][] = [

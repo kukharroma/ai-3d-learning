@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type Group, type Mesh, type MeshBasicMaterial, type PerspectiveCamera, Vector3 } from 'three';
@@ -15,10 +16,10 @@ import { useAtlasUi } from './ui';
 
 const toneColor = (t: Tone) => C[t];
 export const EDGE_STYLE: Record<EdgeKind, { color: string; label: string }> = {
-  contains: { color: '#c9d2ff', label: 'містить / є різновидом' },
-  uses: { color: C.data, label: 'використовує' },
-  overlaps: { color: C.attn, label: 'перетинається' },
-  flow: { color: C.learn, label: 'потік даних' },
+  contains: { color: '#c9d2ff', label: tr('містить / є різновидом') },
+  uses: { color: C.data, label: tr('використовує') },
+  overlaps: { color: C.attn, label: tr('перетинається') },
+  flow: { color: C.learn, label: tr('потік даних') },
 };
 
 /** Кільце-портал: у цей вузол можна зануритись. */

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.ts';
 import { TERM_BY_ID } from '../../content/registry';
 import { useApp } from '../../store/app';
 import { Button, cx, Group, Icon, ICONS, Lab, Rich } from '../../ui/kit';
@@ -17,19 +18,19 @@ export function AtlasHud() {
   return (
     <Lab title={level.title} footer={
       <div className="flex gap-2">
-        <Button onClick={goUp} disabled={explore.path.length === 1}><Icon d={ICONS.up} />Рівнем вище</Button>
-        {focused && <Button tone="solid" onClick={() => { select(null); diveInto(focused); }}><Icon d={ICONS.down} />Зануритись</Button>}
+        <Button onClick={goUp} disabled={explore.path.length === 1}><Icon d={ICONS.up} />{tr('Рівнем вище')}</Button>
+        {focused && <Button tone="solid" onClick={() => { select(null); diveInto(focused); }}><Icon d={ICONS.down} />{tr('Зануритись')}</Button>}
       </div>}>
       <Rich text={level.text} className="text-[13px] leading-relaxed text-soft" />
       {portals.length > 0 && (
-        <Group title="Зануритись глибше">
+        <Group title={tr("Зануритись глибше")}>
           <ul className="flex flex-wrap gap-1.5">
             {portals.map((n) => <li key={n.id}><Button className="h-7 px-2.5 text-xs" onClick={() => { select(null); diveInto(n); }}>{n.label === '×' ? 'Matrix Multiplication' : n.label}</Button></li>)}
           </ul>
-          <p className="text-xs text-dim">Або наближай колесом миші до вузла з кільцем: він розкриється сам.</p>
+          <p className="text-xs text-dim">{tr('Або наближай колесом миші до вузла з кільцем: він розкриється сам.')}</p>
         </Group>
       )}
-      <Group title="Глибина">
+      <Group title={tr("Глибина")}>
         <ol className="relative space-y-0.5 before:absolute before:inset-y-3 before:left-[5px] before:w-px before:bg-line">
           {(onRoute ? DIVE : explore.path).map((id, i) => {
             const at = i === explore.path.length - 1, done = i < explore.path.length;
@@ -43,7 +44,7 @@ export function AtlasHud() {
         </ol>
       </Group>
       {kinds.length > 1 && (
-        <Group title="Зв’язки">
+        <Group title={tr("Зв’язки")}>
           <ul className="space-y-1">
             {kinds.map((k) => (
               <li key={k}><button type="button" aria-pressed={!hidden.includes(k)} onClick={() => toggle(k)} className={cx('flex w-full items-center gap-2.5 text-left text-[13px]', hidden.includes(k) ? 'text-dim line-through' : 'text-soft hover:text-ink')}>
@@ -53,7 +54,7 @@ export function AtlasHud() {
           </ul>
         </Group>
       )}
-      <Button className="w-full" onClick={() => select(level.term)}>Стаття: {TERM_BY_ID[level.term].title}</Button>
+      <Button className="w-full" onClick={() => select(level.term)}>{tr('Стаття: ')}{TERM_BY_ID[level.term].title}</Button>
     </Lab>
   );
 }

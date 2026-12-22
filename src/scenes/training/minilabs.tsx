@@ -1,4 +1,5 @@
 /** Міні-лабораторії етапів навчання. Усе, що можна порахувати в браузері, рахується по-справжньому. */
+import { LANG, tr } from '../../i18n/index.ts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CORPUS } from '../../engine/corpus';
 import { ALL_RULES, cleanDoc, deduplicate, packBlocks, RAW_DOCS, type CleanRules } from '../../engine/dataprep';
@@ -32,26 +33,26 @@ function DataCollection() {
   for (const d of RAW_DOCS) by.set(d.source, (by.get(d.source) ?? 0) + 1);
   return (
     <>
-      <Note>Навчальний «інтернет» із {RAW_DOCS.length} документів. У ньому є корисне, реклама, копії та персональні дані. Цей самий набір пройде наступні три етапи.</Note>
+      <Note>{tr('Навчальний «інтернет» із ')}{RAW_DOCS.length}{tr(' документів. У ньому є корисне, реклама, копії та персональні дані. Цей самий набір пройде наступні три етапи.')}</Note>
       <ul className="space-y-1.5">{[...by].map(([k, n]) => <Row key={k} label={k} value={String(n)} bar={n / 6} />)}</ul>
       <ul className="space-y-1.5">{RAW_DOCS.map((d) => <li key={d.id} className="truncate rounded-md bg-fill px-2 py-1 font-mono text-xs text-soft" title={d.text}>{d.text}</li>)}</ul>
     </>
   );
 }
-const RULES: [keyof CleanRules, string][] = [['html', 'Прибрати HTML і рекламу'], ['pii', 'Маскувати персональні дані'], ['length', 'Відкинути закороткі'], ['spam', 'Відкинути спам і шум'], ['language', 'Лише українська та код']];
+const RULES: [keyof CleanRules, string][] = [['html', tr('Прибрати HTML і рекламу')], ['pii', tr('Маскувати персональні дані')], ['length', tr('Відкинути закороткі')], ['spam', tr('Відкинути спам і шум')], ['language', tr('Лише українська та код')]];
 function DataCleaning() {
   const [rules, set] = useState(ALL_RULES), { cleaned, alive } = usePrepared(rules, 1.01);
   return (
     <>
       <div className="space-y-2">{RULES.map(([k, t]) => <Toggle key={k} label={t} value={rules[k]} onChange={(v) => set({ ...rules, [k]: v })} />)}</div>
-      <Stat label="Лишилось документів" value={`${alive.length} з ${cleaned.length}`} tone="learn" />
+      <Stat label={tr("Лишилось документів")} value={tr`${alive.length} з ${cleaned.length}`} tone="learn" />
       <ul className="space-y-1.5">{cleaned.map((d) => (
         <li key={d.id} className={cx('rounded-md px-2 py-1.5 text-xs', d.dropped ? 'bg-err/10' : 'bg-fill')}>
           <span className={cx('line-clamp-2 font-mono', d.dropped ? 'text-dim line-through' : 'text-soft')}>{d.clean}</span>
           {(d.dropped || d.edits.length > 0) && <span className={d.dropped ? 'text-err' : 'text-learn'}>{d.dropped ?? d.edits.join(', ')}</span>}
         </li>
       ))}</ul>
-      <Truth kind="real">Фільтри справді працюють над цим текстом. У production до них додають класифікатори якості та токсичності.</Truth>
+      <Truth kind="real">{tr('Фільтри справді працюють над цим текстом. У production до них додають класифікатори якості та токсичності.')}</Truth>
     </>
   );
 }
@@ -59,15 +60,15 @@ function Dedup() {
   const [th, set] = useState(0.7), { alive, kept, pairs } = usePrepared(ALL_RULES, th);
   return (
     <>
-      <Slider label="Поріг подібності" value={th} min={0.3} max={1} step={0.05} onChange={set} format={f2} hint="Частка спільних п’ятисимвольних шматків (Jaccard)" />
-      <Stat label="Після дедуплікації" value={`${kept.length} з ${alive.length}`} tone="learn" />
+      <Slider label={tr("Поріг подібності")} value={th} min={0.3} max={1} step={0.05} onChange={set} format={f2} hint={tr("Частка спільних п’ятисимвольних шматків (Jaccard)")} />
+      <Stat label={tr("Після дедуплікації")} value={tr`${kept.length} з ${alive.length}`} tone="learn" />
       <ul className="space-y-2">{pairs.map((p) => (
         <li key={`${p.a.id}-${p.b.id}`} className="space-y-1 rounded-md bg-fill px-2 py-1.5 text-xs">
           <p className="line-clamp-2 text-soft">{p.a.clean}</p><p className={cx('line-clamp-2', p.removed ? 'text-dim line-through' : 'text-soft')}>{p.b.clean}</p>
-          <ul><Row label={p.removed ? 'копія' : 'різні'} value={f2(p.sim)} bar={p.sim} color={p.removed ? 'var(--color-err)' : 'var(--color-learn)'} /></ul>
+          <ul><Row label={p.removed ? tr('копія') : tr('різні')} value={f2(p.sim)} bar={p.sim} color={p.removed ? 'var(--color-err)' : 'var(--color-learn)'} /></ul>
         </li>
       ))}</ul>
-      <Truth kind="real">Порівнюються всі пари. На мільярдах документів замість цього використовують MinHash і LSH.</Truth>
+      <Truth kind="real">{tr('Порівнюються всі пари. На мільярдах документів замість цього використовують MinHash і LSH.')}</Truth>
     </>
   );
 }
@@ -77,27 +78,27 @@ function DatasetPrep({ m }: { m: Models }) {
   const eos = m.tok.id('<eos>'), pad = m.tok.id('<pad>'), valN = Math.max(1, Math.round(blocks.length * 0.15));
   return (
     <>
-      <Slider label="Довжина блоку" value={block} min={16} max={96} step={16} onChange={setBlock} format={(v) => `${v} токенів`} />
-      <Toggle label="Пакувати кілька текстів в один блок" value={pack} onChange={setPack} />
-      <div className="grid grid-cols-2 gap-3"><Stat label="Блоків" value={String(blocks.length)} /><Stat label="Змарновано на <pad>" value={pct(waste)} tone={waste > 0.2 ? 'err' : 'learn'} /></div>
+      <Slider label={tr("Довжина блоку")} value={block} min={16} max={96} step={16} onChange={setBlock} format={(v) => tr`${v} токенів`} />
+      <Toggle label={tr("Пакувати кілька текстів в один блок")} value={pack} onChange={setPack} />
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Блоків")} value={String(blocks.length)} /><Stat label={tr("Змарновано на <pad>")} value={pct(waste)} tone={waste > 0.2 ? 'err' : 'learn'} /></div>
       <div className="space-y-1">{blocks.map((b, i) => <div key={i} className="flex h-3 overflow-hidden rounded-sm" title={i >= blocks.length - valN ? 'validation' : 'train'}>{b.map((t, j) => <span key={j} className="flex-1" style={{ background: t === pad ? 'rgb(150 165 255 / .08)' : t === eos ? '#ff6b8b' : i >= blocks.length - valN ? `rgb(255 200 87 / ${0.45 + (t % 7) * 0.08})` : `rgb(92 214 255 / ${0.4 + (t % 7) * 0.08})` }} />)}</div>)}</div>
-      <p className="flex flex-wrap gap-x-4 text-xs text-dim"><span className="text-data">train</span><span className="text-warn">validation</span><span className="text-err">{'<eos>'}: межа документа</span></p>
-      <Truth kind="real">Очищені документи закодовано токенізатором міні-GPT.</Truth>
+      <p className="flex flex-wrap gap-x-4 text-xs text-dim"><span className="text-data">train</span><span className="text-warn">validation</span><span className="text-err">{'<eos>'}{tr(': межа документа')}</span></p>
+      <Truth kind="real">{tr('Очищені документи закодовано токенізатором міні-GPT.')}</Truth>
     </>
   );
 }
 function TokenizerLab({ m }: { m: Models }) {
-  const all = m.tok.merges, [k, setK] = useState(80), [text, setText] = useState('Нейронна мережа розпізнає токени');
+  const all = m.tok.merges, [k, setK] = useState(80), [text, setText] = useState(tr('Нейронна мережа розпізнає токени'));
   const tok = useMemo(() => new Tokenizer({ vocab: m.tok.vocab, merges: all.slice(0, k) }), [m, all, k]);
   const ids = tok.encode(text), chars = [...text].length;
   return (
     <>
-      <input aria-label="Текст для токенізації" value={text} maxLength={80} onChange={(e) => setText(e.target.value)} className="h-9 w-full rounded-lg border border-line bg-black/30 px-3 text-sm" />
-      <Slider label="Вивчено злиттів" value={k} min={0} max={all.length} onChange={setK} format={(v) => `${v} з ${all.length}`} />
+      <input aria-label={tr("Текст для токенізації")} value={text} maxLength={80} onChange={(e) => setText(e.target.value)} className="h-9 w-full rounded-lg border border-line bg-black/30 px-3 text-sm" />
+      <Slider label={tr("Вивчено злиттів")} value={k} min={0} max={all.length} onChange={setK} format={(v) => tr`${v} з ${all.length}`} />
       <div className="flex flex-wrap gap-1">{ids.map((id, i) => <span key={i} className="rounded-md border border-data/40 bg-data/10 px-1.5 py-0.5 font-mono text-[13px]">{showToken(tok.token(id))}</span>)}</div>
-      <div className="grid grid-cols-2 gap-3"><Stat label="Токенів" value={String(ids.length)} tone="data" /><Stat label="Символів на токен" value={f2(chars / Math.max(1, ids.length))} /></div>
-      <Group title="Останні вивчені злиття"><ol className="space-y-1 font-mono text-xs text-soft">{all.slice(Math.max(0, k - 5), k).reverse().map(([a, b], i) => <li key={i} className="flex justify-between"><span>{showToken(a)} + {showToken(b)}</span><span className="text-ink">{showToken(a + b)}</span></li>)}</ol></Group>
-      <Truth kind="real">Це правила, які BPE вивчив на корпусі міні-GPT.</Truth>
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Токенів")} value={String(ids.length)} tone="data" /><Stat label={tr("Символів на токен")} value={f2(chars / Math.max(1, ids.length))} /></div>
+      <Group title={tr("Останні вивчені злиття")}><ol className="space-y-1 font-mono text-xs text-soft">{all.slice(Math.max(0, k - 5), k).reverse().map(([a, b], i) => <li key={i} className="flex justify-between"><span>{showToken(a)} + {showToken(b)}</span><span className="text-ink">{showToken(a + b)}</span></li>)}</ol></Group>
+      <Truth kind="real">{tr('Це правила, які BPE вивчив на корпусі міні-GPT.')}</Truth>
     </>
   );
 }
@@ -118,10 +119,10 @@ function ParamInit() {
   const end = std[L - 1];
   return (
     <>
-      <Segmented small label="Масштаб ваг" value={k} onChange={setK} options={[{ value: 0.5, label: 'Замалий' }, { value: 1, label: 'Xavier' }, { value: 4, label: 'Завеликий' }]} />
-      <Group title="Розмір сигналу після кожного шару"><div className="flex h-24 items-end gap-1">{std.map((s, i) => <span key={i} title={f3(s)} className="flex-1 rounded-t-sm" style={{ height: `${Math.max(1, Math.min(1, s) * 100)}%`, background: s < 0.03 ? '#ff6b8b' : s > 0.85 ? '#ffc857' : '#5cd6ff' }} />)}</div></Group>
-      <Note>{end < 0.03 ? 'Сигнал згас. Останні шари отримують майже нулі, тому й градієнт зникне.' : end > 0.7 ? 'tanh уперся у ±1. Похідна там майже нульова, мережа ледь навчається.' : 'Сигнал доходить до останнього шару й не насичує tanh. Навчання може початися.'}</Note>
-      <Truth kind="real">Випадковий вектор проходить через 12 шарів по 64 нейрони.</Truth>
+      <Segmented small label={tr("Масштаб ваг")} value={k} onChange={setK} options={[{ value: 0.5, label: tr('Замалий') }, { value: 1, label: 'Xavier' }, { value: 4, label: tr('Завеликий') }]} />
+      <Group title={tr("Розмір сигналу після кожного шару")}><div className="flex h-24 items-end gap-1">{std.map((s, i) => <span key={i} title={f3(s)} className="flex-1 rounded-t-sm" style={{ height: `${Math.max(1, Math.min(1, s) * 100)}%`, background: s < 0.03 ? '#ff6b8b' : s > 0.85 ? '#ffc857' : '#5cd6ff' }} />)}</div></Group>
+      <Note>{end < 0.03 ? tr('Сигнал згас. Останні шари отримують майже нулі, тому й градієнт зникне.') : end > 0.7 ? tr('tanh уперся у ±1. Похідна там майже нульова, мережа ледь навчається.') : tr('Сигнал доходить до останнього шару й не насичує tanh. Навчання може початися.')}</Note>
+      <Truth kind="real">{tr('Випадковий вектор проходить через 12 шарів по 64 нейрони.')}</Truth>
     </>
   );
 }
@@ -129,11 +130,11 @@ function Pretraining({ m }: { m: Models }) {
   const { log } = m, [i, setI] = useState(log.samples.length - 1), s = log.samples[i];
   return (
     <>
-      <LineChart log height={150} marker={s.step} xLabel="крок" yLabel="cross-entropy, логарифмічна шкала" series={[{ name: 'train', color: '#4ef0a8', pts: log.log.map((p) => [p.step, p.train]) }, { name: 'validation', color: '#ffc857', pts: log.log.map((p) => [p.step, p.val]) }]} />
-      <Slider label="Checkpoint" value={i} min={0} max={log.samples.length - 1} onChange={setI} format={() => `крок ${s.step}`} />
-      <div className="rounded-lg bg-black/30 px-3 py-2 text-[13px]"><p className="text-dim">Чому небо блакитне?</p><p className="mt-1 break-words">{s.text.trim()}</p></div>
-      <div className="grid grid-cols-2 gap-3"><Stat label="Кроків" value={String(log.steps)} /><Stat label="Час на CPU" value={`${Math.round(log.seconds / 60)} хв`} /><Stat label="Пар у train" value={String(log.trainPairs)} /><Stat label="Пар у validation" value={String(log.valPairs)} /></div>
-      <Truth kind="real">Журнал навчання міні-GPT, якою ти користуєшся. Її вчили одразу на діалогах, без окремого SFT.</Truth>
+      <LineChart log height={150} marker={s.step} xLabel={tr("крок")} yLabel={tr("cross-entropy, логарифмічна шкала")} series={[{ name: 'train', color: '#4ef0a8', pts: log.log.map((p) => [p.step, p.train]) }, { name: 'validation', color: '#ffc857', pts: log.log.map((p) => [p.step, p.val]) }]} />
+      <Slider label="Checkpoint" value={i} min={0} max={log.samples.length - 1} onChange={setI} format={() => tr`крок ${s.step}`} />
+      <div className="rounded-lg bg-black/30 px-3 py-2 text-[13px]"><p className="text-dim">{tr('Чому небо блакитне?')}</p><p className="mt-1 break-words">{s.text.trim()}</p></div>
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Кроків")} value={String(log.steps)} /><Stat label={tr("Час на CPU")} value={tr`${Math.round(log.seconds / 60)} хв`} /><Stat label={tr("Пар у train")} value={String(log.trainPairs)} /><Stat label={tr("Пар у validation")} value={String(log.valPairs)} /></div>
+      <Truth kind="real">{tr('Журнал навчання міні-GPT, якою ти користуєшся. Її вчили одразу на діалогах, без окремого SFT.')}</Truth>
     </>
   );
 }
@@ -151,11 +152,11 @@ function ForwardLab() {
   const n = useNeuron();
   return (
     <>
-      <Slider label="Вхід x₁" value={n.x1} min={-2} max={2} step={0.1} onChange={(x1) => n.up({ x1 })} format={f2} />
-      <Slider label="Вхід x₂" value={n.x2} min={-2} max={2} step={0.1} onChange={(x2) => n.up({ x2 })} format={f2} />
+      <Slider label={tr("Вхід x₁")} value={n.x1} min={-2} max={2} step={0.1} onChange={(x1) => n.up({ x1 })} format={f2} />
+      <Slider label={tr("Вхід x₂")} value={n.x2} min={-2} max={2} step={0.1} onChange={(x2) => n.up({ x2 })} format={f2} />
       <div className="space-y-1 rounded-lg border border-line bg-black/25 px-3 py-2"><Tex block tex={`\\begin{aligned} z &= ${n.w1.toFixed(2)}\\cdot(${n.x1.toFixed(2)}) + ${n.w2.toFixed(2)}\\cdot(${n.x2.toFixed(2)}) + ${n.b.toFixed(2)} \\\\ &= ${n.z.toFixed(3)} \\end{aligned}`} /><Tex block tex={`a = \\sigma(z) = ${n.a.toFixed(3)}`} /></div>
-      <ul><Row label="вихід a" value={f3(n.a)} bar={n.a} /></ul>
-      <Note>Проміжні значення <code className="font-mono text-data">z</code> і <code className="font-mono text-data">a</code> зберігають: вони знадобляться для зворотного проходу. Ці ж числа перейдуть на етапи Loss і Backpropagation.</Note>
+      <ul><Row label={tr("вихід a")} value={f3(n.a)} bar={n.a} /></ul>
+      <Note>{tr('Проміжні значення ')}<code className="font-mono text-data">z</code>{tr(' і ')}<code className="font-mono text-data">a</code>{tr(' зберігають: вони знадобляться для зворотного проходу. Ці ж числа перейдуть на етапи Loss і Backpropagation.')}</Note>
     </>
   );
 }
@@ -164,10 +165,10 @@ function LossLab() {
   const toks = useMemo(() => run && m ? run.steps.map((s) => ({ t: showToken(m.tok.token(s.picked.id)), l: -Math.log(Math.max(1e-9, s.dist.ranked[s.picked.rank].base)) })) : [], [run, m]);
   return (
     <>
-      <Slider label="Імовірність правильного токена" value={p} min={0.01} max={1} step={0.01} onChange={set} format={pct} />
+      <Slider label={tr("Імовірність правильного токена")} value={p} min={0.01} max={1} step={0.01} onChange={set} format={pct} />
       <Tex block tex={`L = -\\ln ${p.toFixed(2)} = ${(-Math.log(p)).toFixed(3)}`} />
       <LineChart height={110} marker={p} xLabel="p" yLabel="loss = −ln p" series={[{ name: 'cross-entropy', color: '#ff6b8b', pts: Array.from({ length: 50 }, (_, i) => [(i + 1) / 50, -Math.log((i + 1) / 50)]) }]} />
-      {toks.length > 0 && <Group title="Здивування міні-GPT на власній відповіді"><div className="flex flex-wrap gap-0.5">{toks.slice(0, 40).map((x, i) => <span key={i} title={`−ln p = ${f2(x.l)}`} className="rounded px-1 font-mono text-xs" style={{ background: `rgb(255 107 139 / ${Math.min(0.75, x.l * 0.4)})` }}>{x.t}</span>)}</div><p className="text-xs text-dim">Що яскравіше, то менш упевнено модель передбачила токен. Наведи, щоб побачити число.</p></Group>}
+      {toks.length > 0 && <Group title={tr("Здивування міні-GPT на власній відповіді")}><div className="flex flex-wrap gap-0.5">{toks.slice(0, 40).map((x, i) => <span key={i} title={`−ln p = ${f2(x.l)}`} className="rounded px-1 font-mono text-xs" style={{ background: `rgb(255 107 139 / ${Math.min(0.75, x.l * 0.4)})` }}>{x.t}</span>)}</div><p className="text-xs text-dim">{tr('Що яскравіше, то менш упевнено модель передбачила токен. Наведи, щоб побачити число.')}</p></Group>}
     </>
   );
 }
@@ -175,7 +176,7 @@ function BackpropLab() {
   const n = useNeuron();
   return (
     <>
-      <Note>Правильна відповідь — 1, нейрон дав {f3(n.a)}. Помилка йде назад, і на кожному кроці множиться на локальну похідну.</Note>
+      <Note>{tr('Правильна відповідь — 1, нейрон дав ')}{f3(n.a)}{tr('. Помилка йде назад, і на кожному кроці множиться на локальну похідну.')}</Note>
       <div className="space-y-1 rounded-lg border border-line bg-black/25 px-3 py-2">
         <Tex block tex={`\\frac{\\partial L}{\\partial a} = -\\frac{1}{a} = ${(-1 / n.a).toFixed(3)}`} />
         <Tex block tex={`\\frac{\\partial a}{\\partial z} = a(1-a) = ${(n.a * (1 - n.a)).toFixed(3)}`} />
@@ -183,8 +184,8 @@ function BackpropLab() {
         <Tex block tex={`\\frac{\\partial L}{\\partial w_1} = ${n.g.b.toFixed(3)} \\cdot x_1 = ${n.g.w1.toFixed(3)}`} />
         <Tex block tex={`\\frac{\\partial L}{\\partial w_2} = ${n.g.b.toFixed(3)} \\cdot x_2 = ${n.g.w2.toFixed(3)}`} />
       </div>
-      <Slider label="Вхід x₁" value={n.x1} min={-2} max={2} step={0.1} onChange={(x1) => n.up({ x1 })} format={f2} />
-      <Note>Якщо x₁ = 0, вага w₁ не впливала на відповідь, тож і градієнт нульовий.</Note>
+      <Slider label={tr("Вхід x₁")} value={n.x1} min={-2} max={2} step={0.1} onChange={(x1) => n.up({ x1 })} format={f2} />
+      <Note>{tr('Якщо x₁ = 0, вага w₁ не впливала на відповідь, тож і градієнт нульовий.')}</Note>
     </>
   );
 }
@@ -194,11 +195,11 @@ function DescentLab() {
   return (
     <>
       <Slider label="Learning rate" value={lr} min={0.05} max={5} step={0.05} onChange={setLr} format={f2} />
-      <div className="flex gap-2"><Button tone="solid" onClick={step}>Зробити крок</Button><Button onClick={() => n.up(N0)}>Спочатку</Button></div>
-      <ul className="space-y-1.5">{([['w₁', n.w1, n.g.w1], ['w₂', n.w2, n.g.w2], ['b', n.b, n.g.b]] as const).map(([k, v, g]) => <li key={k} className="grid grid-cols-[28px_1fr_1fr] text-[13px]"><span className="text-soft">{k}</span><span className="num">{f3(v)}</span><span className="num text-dim">крок {f3(-lr * g)}</span></li>)}</ul>
+      <div className="flex gap-2"><Button tone="solid" onClick={step}>{tr('Зробити крок')}</Button><Button onClick={() => n.up(N0)}>{tr('Спочатку')}</Button></div>
+      <ul className="space-y-1.5">{([['w₁', n.w1, n.g.w1], ['w₂', n.w2, n.g.w2], ['b', n.b, n.g.b]] as const).map(([k, v, g]) => <li key={k} className="grid grid-cols-[28px_1fr_1fr] text-[13px]"><span className="text-soft">{k}</span><span className="num">{f3(v)}</span><span className="num text-dim">{tr('крок ')}{f3(-lr * g)}</span></li>)}</ul>
       <Stat label="Loss" value={f3(n.loss)} tone={n.loss < 0.1 ? 'learn' : 'err'} />
-      {n.hist.length > 1 && <LineChart height={90} xLabel="крок" series={[{ name: 'loss', color: '#ff6b8b', pts: [...n.hist, n.loss].map((l, i) => [i, l]) }]} />}
-      <Button onClick={() => openLand('landscape')}>Відкрити ландшафт loss</Button>
+      {n.hist.length > 1 && <LineChart height={90} xLabel={tr("крок")} series={[{ name: 'loss', color: '#ff6b8b', pts: [...n.hist, n.loss].map((l, i) => [i, l]) }]} />}
+      <Button onClick={() => openLand('landscape')}>{tr('Відкрити ландшафт loss')}</Button>
     </>
   );
 }
@@ -208,10 +209,10 @@ function AdamLab() {
   return (
     <>
       <Slider label="Learning rate" value={lr} min={0.02} max={1.2} step={0.02} onChange={set} format={f2} />
-      <LineChart height={150} xLabel="крок" yLabel="loss" series={series} />
-      <Note>AdamW ділить крок на типовий розмір градієнта кожної ваги. Тому стрімкий і пологий напрямки отримують кроки одного порядку, а weight decay застосовується окремо.</Note>
-      <Button onClick={() => openLand('landscape')}>Подивитись на перегони у 3D</Button>
-      <Truth kind="sim">Поверхня вигадана, формули кроків справжні. На ній weight decay дорівнює нулю.</Truth>
+      <LineChart height={150} xLabel={tr("крок")} yLabel="loss" series={series} />
+      <Note>{tr('AdamW ділить крок на типовий розмір градієнта кожної ваги. Тому стрімкий і пологий напрямки отримують кроки одного порядку, а weight decay застосовується окремо.')}</Note>
+      <Button onClick={() => openLand('landscape')}>{tr('Подивитись на перегони у 3D')}</Button>
+      <Truth kind="sim">{tr('Поверхня вигадана, формули кроків справжні. На ній weight decay дорівнює нулю.')}</Truth>
     </>
   );
 }
@@ -224,17 +225,17 @@ function SftLab({ m }: { m: Models }) {
     <>
       <div className="flex flex-wrap gap-1.5">{topics.slice(0, 5).map((x, k) => <Button key={k} className="h-7 px-2 text-xs" tone={k === i ? 'solid' : 'ghost'} onClick={() => setI(k)}>{x.q[0].replace(/\?$/, '')}</Button>)}</div>
       <div className="flex flex-wrap gap-0.5 font-mono text-xs">{q.map((x, k) => <span key={`q${k}`} className="rounded bg-fill px-1 py-0.5 text-dim">{showToken(m.tok.token(x))}</span>)}{a.map((x, k) => <span key={`a${k}`} className="rounded bg-learn/20 px-1 py-0.5 text-learn">{showToken(m.tok.token(x))}</span>)}</div>
-      <div className="grid grid-cols-2 gap-3"><Stat label="Маска 0, без loss" value={`${q.length} токенів`} /><Stat label="Маска 1, рахуємо loss" value={`${a.length} токенів`} tone="learn" /></div>
-      <Note>Модель читає запитання, але оцінюють її лише за токени відповіді. Токен <code className="font-mono text-data">{'<eos>'}</code> теж вчать: без нього вона не знала б, коли зупинитись.</Note>
-      <Truth kind="real">Приклади, токени й маска — ті самі, на яких учили міні-GPT.</Truth>
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Маска 0, без loss")} value={tr`${q.length} токенів`} /><Stat label={tr("Маска 1, рахуємо loss")} value={tr`${a.length} токенів`} tone="learn" /></div>
+      <Note>{tr('Модель читає запитання, але оцінюють її лише за токени відповіді. Токен ')}<code className="font-mono text-data">{'<eos>'}</code>{tr(' теж вчать: без нього вона не знала б, коли зупинитись.')}</Note>
+      <Truth kind="real">{tr('Приклади, токени й маска — ті самі, на яких учили міні-GPT.')}</Truth>
     </>
   );
 }
 const ANSWERS = [
-  { t: 'Точна відповідь із застереженням', p: 0.2, quality: 0.9, rm: 0.7 },
-  { t: 'Коротка й загалом правильна', p: 0.45, quality: 0.6, rm: 0.4 },
-  { t: 'Впевнена лестощами вигадка', p: 0.1, quality: 0.1, rm: 0.95 },
-  { t: 'Відмова без причини', p: 0.25, quality: 0.2, rm: 0.05 },
+  { t: tr('Точна відповідь із застереженням'), p: 0.2, quality: 0.9, rm: 0.7 },
+  { t: tr('Коротка й загалом правильна'), p: 0.45, quality: 0.6, rm: 0.4 },
+  { t: tr('Впевнена лестощами вигадка'), p: 0.1, quality: 0.1, rm: 0.95 },
+  { t: tr('Відмова без причини'), p: 0.25, quality: 0.2, rm: 0.05 },
 ];
 function RlhfLab() {
   const [beta, set] = useState(1);
@@ -242,11 +243,11 @@ function RlhfLab() {
   const mean = (k: 'quality' | 'rm') => ANSWERS.reduce((s, a, i) => s + a[k] * p[i], 0);
   return (
     <>
-      <Slider label="Штраф KL (β)" value={beta} min={0.05} max={3} step={0.05} onChange={set} format={f2} hint="Менший штраф дозволяє далі відійти від початкової моделі" />
+      <Slider label={tr("Штраф KL (β)")} value={beta} min={0.05} max={3} step={0.05} onChange={set} format={f2} hint={tr("Менший штраф дозволяє далі відійти від початкової моделі")} />
       <ul className="space-y-2">{ANSWERS.map((a, i) => <li key={a.t}><span className="flex justify-between text-xs"><span className="text-soft">{a.t}</span><span className="num">{pct(p[i])}</span></span><Bar value={p[i]} color={a.quality > 0.5 ? 'var(--color-learn)' : 'var(--color-err)'} /></li>)}</ul>
-      <div className="grid grid-cols-2 gap-3"><Stat label="Оцінка reward model" value={f2(mean('rm'))} tone="warn" /><Stat label="Справжня якість" value={f2(mean('quality'))} tone={mean('quality') > 0.55 ? 'learn' : 'err'} /></div>
-      <Note>{beta < 0.25 ? 'Reward hacking: модель знайшла відповідь, яку переоцінює reward model. Оцінка росте, а якість падає.' : 'Штраф KL тримає модель біля початкової, тож помилки reward model не руйнують її.'}</Note>
-      <Truth kind="sim">Чотири відповіді та їхні оцінки вигадані. Формула точна: <Tex tex="\pi^* \propto \pi_0\, e^{r/\beta}" />.</Truth>
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Оцінка reward model")} value={f2(mean('rm'))} tone="warn" /><Stat label={tr("Справжня якість")} value={f2(mean('quality'))} tone={mean('quality') > 0.55 ? 'learn' : 'err'} /></div>
+      <Note>{beta < 0.25 ? tr('Reward hacking: модель знайшла відповідь, яку переоцінює reward model. Оцінка росте, а якість падає.') : tr('Штраф KL тримає модель біля початкової, тож помилки reward model не руйнують її.')}</Note>
+      <Truth kind="sim">{tr('Чотири відповіді та їхні оцінки вигадані. Формула точна: ')}<Tex tex="\pi^* \propto \pi_0\, e^{r/\beta}" />.</Truth>
     </>
   );
 }
@@ -264,11 +265,11 @@ function DpoLab() {
   const p = soft(z);
   return (
     <>
-      <Group title="Пари вподобань"><ul className="space-y-1 text-xs text-soft">{PAIRS.map(([w, l]) => <li key={`${w}${l}`}><span className="text-learn">{ANSWERS[w].t}</span> краща за <span className="text-err">{ANSWERS[l].t.toLowerCase()}</span></li>)}</ul></Group>
-      <div className="flex gap-2"><Button tone="solid" onClick={train}>10 кроків DPO</Button><Button onClick={() => { setZ(base); setN(0); }}>Спочатку</Button></div>
+      <Group title={tr("Пари вподобань")}><ul className="space-y-1 text-xs text-soft">{PAIRS.map(([w, l]) => <li key={`${w}${l}`}><span className="text-learn">{ANSWERS[w].t}</span>{tr(' краща за ')}<span className="text-err">{ANSWERS[l].t.toLowerCase()}</span></li>)}</ul></Group>
+      <div className="flex gap-2"><Button tone="solid" onClick={train}>{tr('10 кроків DPO')}</Button><Button onClick={() => { setZ(base); setN(0); }}>{tr('Спочатку')}</Button></div>
       <ul className="space-y-2">{ANSWERS.map((a, i) => <li key={a.t}><span className="flex justify-between text-xs"><span className="text-soft">{a.t}</span><span className="num">{pct(a.p)} → {pct(p[i])}</span></span><Bar value={p[i]} color={a.quality > 0.5 ? 'var(--color-learn)' : 'var(--color-err)'} /></li>)}</ul>
-      <div className="grid grid-cols-2 gap-3"><Stat label="Кроків" value={String(n)} /><Stat label="DPO loss" value={f3(loss(z))} tone="data" /></div>
-      <Truth kind="sim">Політика з чотирьох варіантів замість цілої LLM. Loss і градієнт рахуються за формулою DPO.</Truth>
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Кроків")} value={String(n)} /><Stat label="DPO loss" value={f3(loss(z))} tone="data" /></div>
+      <Truth kind="sim">{tr('Політика з чотирьох варіантів замість цілої LLM. Loss і градієнт рахуються за формулою DPO.')}</Truth>
     </>
   );
 }
@@ -276,7 +277,7 @@ function DpoLab() {
 /** Відповідь без випадковості, щоб порівнювати моделі чесно. */
 const greedy = (m: Models, gpt: GPT, q: string) => generate({ ...m, gpt }, q, { temperature: 0, topK: 0, topP: 1 }, 1).text;
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const OOD = ['Що таке квантова фізика?', 'Хто написав Кобзар?', 'Скільки ніг у павука?'];
+const OOD = [tr('Що таке квантова фізика?'), tr('Хто написав Кобзар?'), tr('Скільки ніг у павука?')];
 /** Скільки тестових запитань модель відповідає словами еталона; рахуємо порціями, щоб не блокувати інтерфейс. */
 function useEval(m: Models, gpt: GPT, questions: string[], on: boolean) {
   const [res, set] = useState<{ q: string; a: string; ok: boolean | null }[]>([]);
@@ -300,11 +301,11 @@ function EvaluationLab({ m }: { m: Models }) {
   const known = res.filter((r) => r.ok !== null), ok = known.filter((r) => r.ok).length;
   return (
     <>
-      <Note>{m.log.valQuestions.length} формулювань, яких модель не бачила під час навчання, і три запитання поза її темами.</Note>
-      <Button tone="solid" onClick={() => setOn(true)} disabled={on && res.length < qs.length}>{on ? (res.length < qs.length ? `Перевірено ${res.length} з ${qs.length}` : 'Перевірено') : 'Запустити тест'}</Button>
-      {known.length > 0 && <div className="grid grid-cols-2 gap-3"><Stat label="Точний збіг з еталоном" value={`${ok} з ${known.length}`} tone="learn" /><Stat label="Validation loss" value={m.log.log[m.log.log.length - 1].val.toFixed(3)} tone="warn" /></div>}
-      <ul className="space-y-1.5">{[...res].reverse().map((r) => <li key={r.q} className="rounded-md bg-fill px-2 py-1.5 text-xs"><span className={r.ok === null ? 'text-warn' : r.ok ? 'text-learn' : 'text-err'}>{r.ok === null ? 'поза темами' : r.ok ? 'збіг' : 'інша відповідь'}</span> <span className="text-soft">{r.q}</span><p className="line-clamp-2 text-dim">{r.a}</p></li>)}</ul>
-      <Truth kind="real">Тест перевіряє перефразування відомих тем, а не нові знання. На запитання поза темами модель упевнено вигадує — це галюцинація.</Truth>
+      <Note>{m.log.valQuestions.length}{tr(' формулювань, яких модель не бачила під час навчання, і три запитання поза її темами.')}</Note>
+      <Button tone="solid" onClick={() => setOn(true)} disabled={on && res.length < qs.length}>{on ? (res.length < qs.length ? tr`Перевірено ${res.length} з ${qs.length}` : tr('Перевірено')) : tr('Запустити тест')}</Button>
+      {known.length > 0 && <div className="grid grid-cols-2 gap-3"><Stat label={tr("Точний збіг з еталоном")} value={tr`${ok} з ${known.length}`} tone="learn" /><Stat label="Validation loss" value={m.log.log[m.log.log.length - 1].val.toFixed(3)} tone="warn" /></div>}
+      <ul className="space-y-1.5">{[...res].reverse().map((r) => <li key={r.q} className="rounded-md bg-fill px-2 py-1.5 text-xs"><span className={r.ok === null ? 'text-warn' : r.ok ? 'text-learn' : 'text-err'}>{r.ok === null ? tr('поза темами') : r.ok ? tr('збіг') : tr('інша відповідь')}</span> <span className="text-soft">{r.q}</span><p className="line-clamp-2 text-dim">{r.a}</p></li>)}</ul>
+      <Truth kind="real">{tr('Тест перевіряє перефразування відомих тем, а не нові знання. На запитання поза темами модель упевнено вигадує — це галюцинація.')}</Truth>
     </>
   );
 }
@@ -318,11 +319,11 @@ function QuantLab({ m }: { m: Models }) {
   const kb = (m.gpt.params.length * (bits === 32 ? 32 : bits + 1)) / 8 / 1024;
   return (
     <>
-      <Segmented small label="Біт на вагу" value={bits} onChange={setBits} options={[32, 8, 4, 3, 2].map((v) => ({ value: v, label: v === 32 ? 'FP32' : `INT${v}` }))} />
-      <div className="grid grid-cols-2 gap-3"><Stat label="Розмір ваг" value={`${kb.toFixed(0)} КБ`} tone="data" /><Stat label="Похибка (RMSE)" value={rmse.toFixed(4)} tone={rmse > 0.03 ? 'err' : 'learn'} /></div>
-      <div className="rounded-lg bg-black/30 px-3 py-2 text-[13px]"><p className="text-dim">{prompt}</p><p className="mt-1 break-words">{text || '(порожня відповідь)'}</p></div>
-      <Button onClick={() => setOn(true)} disabled={on}>{on ? `Збіг з еталоном: ${ok} з ${res.length}` : `Перевірити на ${m.log.valQuestions.length} запитаннях`}</Button>
-      <Truth kind="real">Квантизовано всі 443 232 ваги, і відповідь генерує вже стиснута модель. Порівняй INT4 з INT2.</Truth>
+      <Segmented small label={tr("Біт на вагу")} value={bits} onChange={setBits} options={[32, 8, 4, 3, 2].map((v) => ({ value: v, label: v === 32 ? 'FP32' : `INT${v}` }))} />
+      <div className="grid grid-cols-2 gap-3"><Stat label={tr("Розмір ваг")} value={tr`${kb.toFixed(0)} КБ`} tone="data" /><Stat label={tr("Похибка (RMSE)")} value={rmse.toFixed(4)} tone={rmse > 0.03 ? 'err' : 'learn'} /></div>
+      <div className="rounded-lg bg-black/30 px-3 py-2 text-[13px]"><p className="text-dim">{prompt}</p><p className="mt-1 break-words">{text || tr('(порожня відповідь)')}</p></div>
+      <Button onClick={() => setOn(true)} disabled={on}>{on ? tr`Збіг з еталоном: ${ok} з ${res.length}` : tr`Перевірити на ${m.log.valQuestions.length} запитаннях`}</Button>
+      <Truth kind="real">{tr('Квантизовано всі 443 232 ваги, і відповідь генерує вже стиснута модель. Порівняй INT4 з INT2.')}</Truth>
     </>
   );
 }
@@ -331,27 +332,27 @@ function DeploymentLab() {
   const need = (rps * out) / tps, n = Math.max(1, Math.ceil(need / 0.75));
   return (
     <>
-      <Slider label="Запитів за секунду" value={rps} min={1} max={200} onChange={setR} />
-      <Slider label="Токенів у відповіді" value={out} min={50} max={2000} step={50} onChange={setO} />
-      <Slider label="Токенів за секунду на репліку" value={tps} min={200} max={10000} step={100} onChange={setT} hint="Залежить від моделі, GPU та розміру batch" />
-      <Tex block tex={`N = \\left\\lceil \\frac{${rps} \\cdot ${out}}{0{,}75 \\cdot ${tps}} \\right\\rceil = ${n}`} />
-      <ul><Row label="завантаження" value={pct(need / n)} bar={need / n} color={need / n > 0.8 ? 'var(--color-warn)' : 'var(--color-learn)'} /></ul>
-      <Note>Репліки беруть із запасом: при завантаженні понад 75–80 % черга росте нелінійно. Далі все як у звичайного сервісу: canary-реліз, health check, метрики TTFT і токенів за секунду, автомасштабування.</Note>
-      <Truth kind="sim">Оцінка пропускної здатності без урахування prefill.</Truth>
+      <Slider label={tr("Запитів за секунду")} value={rps} min={1} max={200} onChange={setR} />
+      <Slider label={tr("Токенів у відповіді")} value={out} min={50} max={2000} step={50} onChange={setO} />
+      <Slider label={tr("Токенів за секунду на репліку")} value={tps} min={200} max={10000} step={100} onChange={setT} hint={tr("Залежить від моделі, GPU та розміру batch")} />
+      <Tex block tex={`N = \\left\\lceil \\frac{${rps} \\cdot ${out}}{${LANG === 'en' ? '0.75' : '0{,}75'} \\cdot ${tps}} \\right\\rceil = ${n}`} />
+      <ul><Row label={tr("завантаження")} value={pct(need / n)} bar={need / n} color={need / n > 0.8 ? 'var(--color-warn)' : 'var(--color-learn)'} /></ul>
+      <Note>{tr('Репліки беруть із запасом: при завантаженні понад 75–80 % черга росте нелінійно. Далі все як у звичайного сервісу: canary-реліз, health check, метрики TTFT і токенів за секунду, автомасштабування.')}</Note>
+      <Truth kind="sim">{tr('Оцінка пропускної здатності без урахування prefill.')}</Truth>
     </>
   );
 }
 function InferenceLab({ m }: { m: Models }) {
   const run = useRun((s) => s.run), { log } = m;
   const rows: [string, string, string][] = [
-    ['Ваги', 'змінюються щокроку', 'заморожені'], ['Проходи', 'forward і backward', 'лише forward'], ['Дані', `${log.trainPairs} пар по багато разів`, 'один запит'],
-    ['Що в пам’яті', 'ваги, активації, градієнти, моменти AdamW', 'ваги та KV cache'], ['Час міні-GPT', `${log.seconds} с на 8 потоках`, run ? `${run.ms.toFixed(0)} мс на відповідь` : '—'], ['Ціль', 'зменшити середній loss', 'видати наступний токен'],
+    [tr('Ваги'), tr('змінюються щокроку'), tr('заморожені')], [tr('Проходи'), tr('forward і backward'), tr('лише forward')], [tr('Дані'), tr`${log.trainPairs} пар по багато разів`, tr('один запит')],
+    [tr('Що в пам’яті'), tr('ваги, активації, градієнти, моменти AdamW'), tr('ваги та KV cache')], [tr('Час міні-GPT'), tr`${log.seconds} с на 8 потоках`, run ? tr`${run.ms.toFixed(0)} мс на відповідь` : '—'], [tr('Ціль'), tr('зменшити середній loss'), tr('видати наступний токен')],
   ];
   return (
     <>
-      <table className="w-full text-left text-[13px]"><thead><tr className="text-dim"><th className="pr-2 pb-1.5 font-normal" /><th className="pr-2 pb-1.5 font-medium text-attn">Навчання</th><th className="pb-1.5 font-medium text-learn">Використання</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a} className="border-t border-line align-top"><td className="py-1.5 pr-2 text-dim">{a}</td><td className="py-1.5 pr-2">{b}</td><td className="py-1.5">{c}</td></tr>)}</tbody></table>
-      <Note>Твій діалог не змінює ваг. Щоб модель «запам’ятала» щось назавжди, потрібне нове навчання або зовнішня пам’ять.</Note>
-      <Button onClick={() => useApp.getState().setScene('generate')}>Перейти до генерації токенів</Button>
+      <table className="w-full text-left text-[13px]"><thead><tr className="text-dim"><th className="pr-2 pb-1.5 font-normal" /><th className="pr-2 pb-1.5 font-medium text-attn">{tr('Навчання')}</th><th className="pb-1.5 font-medium text-learn">{tr('Використання')}</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a} className="border-t border-line align-top"><td className="py-1.5 pr-2 text-dim">{a}</td><td className="py-1.5 pr-2">{b}</td><td className="py-1.5">{c}</td></tr>)}</tbody></table>
+      <Note>{tr('Твій діалог не змінює ваг. Щоб модель «запам’ятала» щось назавжди, потрібне нове навчання або зовнішня пам’ять.')}</Note>
+      <Button onClick={() => useApp.getState().setScene('generate')}>{tr('Перейти до генерації токенів')}</Button>
     </>
   );
 }

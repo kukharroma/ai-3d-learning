@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.ts';
 /** Модель контекстного вікна: сегменти, ліміт, стратегії переповнення. Розміри в токенах умовні. */
 export type SegmentKind = 'system' | 'developer' | 'user' | 'assistant' | 'docs' | 'tool' | 'summary' | 'memory';
 export interface Segment { id: number; kind: SegmentKind; label: string; tokens: number }
@@ -40,7 +41,7 @@ export function fitContext(segments: Segment[], window: number, reserve: number,
   const compacted: Segment[] = [];
   const summaryOf = () => Math.max(1, Math.round(sum(compacted) * COMPACTION_RATIO));
   while (rest.length > 1 && sum(pinned) + sum(rest) + (compacted.length ? summaryOf() : 0) > target) compacted.push(rest.shift()!);
-  const summary: Segment = { id: -1, kind: 'summary', label: `Підсумок ${compacted.length} сегментів`, tokens: summaryOf() };
+  const summary: Segment = { id: -1, kind: 'summary', label: tr`Підсумок ${compacted.length} сегментів`, tokens: summaryOf() };
   const kept = [...pinned, summary, ...rest];
   return { ...base, compacted, summary, kept, used: sum(kept), error: sum(kept) > budget };
 }

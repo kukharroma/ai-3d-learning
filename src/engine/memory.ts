@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.ts';
 /**
  * Приблизний калькулятор пам’яті. Форми моделей узято з публічних config.json
  * відкритих моделей відповідного розміру; комерційні закриті моделі тут не описано.
@@ -36,7 +37,7 @@ export function estimateMemory({ model, precision, context, batch, kvPrecision, 
 
 export const GIB = 2 ** 30;
 export const formatBytes = (b: number) =>
-  b >= 1024 * GIB ? `${(b / GIB / 1024).toFixed(2)} ТБ` : b >= 100 * GIB ? `${(b / GIB).toFixed(0)} ГБ` : `${(b / GIB).toFixed(1)} ГБ`;
+  b >= 1024 * GIB ? tr`${(b / GIB / 1024).toFixed(2)} ТБ` : b >= 100 * GIB ? tr`${(b / GIB).toFixed(0)} ГБ` : tr`${(b / GIB).toFixed(1)} ГБ`;
 
 /** Побітове подання числа у форматі. */
 export function floatBits(x: number, fmt: 'FP32' | 'FP16' | 'BF16'): { sign: string; exp: string; frac: string; value: number } {
@@ -105,10 +106,10 @@ export function intBits(x: number, bits: 8 | 4, range = 1): { code: number; bits
 /** Типові пристрої. usable — частка пам’яті, яку реально віддати моделі; bandwidth — ГБ/с за специфікацією. */
 export interface Device { name: string; memory: number; usable: number; bandwidth: number }
 export const DEVICES: Device[] = [
-  { name: 'Mac mini M4, 16 ГБ', memory: 16, usable: 0.7, bandwidth: 120 },
-  { name: 'RTX 4090, 24 ГБ', memory: 24, usable: 0.95, bandwidth: 1008 },
-  { name: 'H100, 80 ГБ', memory: 80, usable: 0.95, bandwidth: 3350 },
-  { name: '8 × H100, 640 ГБ', memory: 640, usable: 0.95, bandwidth: 26800 },
+  { name: tr('Mac mini M4, 16 ГБ'), memory: 16, usable: 0.7, bandwidth: 120 },
+  { name: tr('RTX 4090, 24 ГБ'), memory: 24, usable: 0.95, bandwidth: 1008 },
+  { name: tr('H100, 80 ГБ'), memory: 80, usable: 0.95, bandwidth: 3350 },
+  { name: tr('8 × H100, 640 ГБ'), memory: 640, usable: 0.95, bandwidth: 26800 },
 ];
 /** Верхня межа decode для одного запиту: щотокена з пам’яті читають усі ваги та KV cache. */
 export const maxTokensPerSecond = (d: Device, r: MemoryResult) => (d.bandwidth * 1e9) / (r.weights + r.kv);

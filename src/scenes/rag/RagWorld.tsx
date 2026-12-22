@@ -1,8 +1,10 @@
 /** Документи → фрагменти → векторний простір → знайдене → промпт → відповідь. */
+import { tr } from '../../i18n/index.ts';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Color, InstancedMesh, type MeshBasicMaterial, Object3D } from 'three';
 import { DOCS } from '../../engine/kb';
+import { RELEVANCE_THRESHOLD } from '../../engine/rag';
 import { CLUSTERS } from '../../engine/semantics';
 import { useApp } from '../../store/app';
 import { useRag } from '../../store/rag';
@@ -77,7 +79,7 @@ function Space({ v }: { v: RagView }) {
       </Fade>
       <Fade show={reach >= 6 && r.known}>{best && bestAt && <AngleDial cos={best.score} />}</Fade>
       <Fade show={probing && r.known}>{r.found.hits.map((h, i) => { const p = pos[r.chunks.indexOf(h.chunk)]; return <group key={h.chunk.id}><Link points={arc(q, p, [0, 0.8, 0.8])} color={i ? C.data : C.learn} count={3} opacity={0.4 + h.score * 0.5} width={1 + h.score * 2} /><Label position={[p[0], p[1] - 0.8, p[2]]} size={0.42} color={i ? C.soft : C.learn}>{`${i + 1}. ${h.score.toFixed(2)}`}</Label></group>; })}</Fade>
-      {!r.known && searching && <Label position={[0, SPACE_R + 1, 0]} size={0.6} color={C.err}>модель не знає жодного слова запиту</Label>}
+      {!r.known && searching && <Label position={[0, SPACE_R + 1, 0]} size={0.6} color={C.err}>{tr('модель не знає жодного слова запиту')}</Label>}
     </>
   );
 }
@@ -87,10 +89,10 @@ function AngleDial({ cos }: { cos: number }) {
   const a = Math.acos(Math.max(-1, Math.min(1, cos))), R = 3.4, ray = (t: number, k = R): V3 => [Math.cos(t) * k, Math.sin(t) * k, 0];
   return (
     <group position={[-2.6, -SPACE_R - 5.2, 0]}>
-      <Pick term="cosine"><Label position={[-1.2, 1.6, 0]} anchor="right" size={0.6} color={C.warn}>{`cos = ${cos.toFixed(2)}`}</Label><Label position={[-1.2, 0.8, 0]} anchor="right" size={0.42} color={C.dim}>{`кут ${(a * 57.2958).toFixed(0)}° у 32-вимірному просторі`}</Label></Pick>
+      <Pick term="cosine"><Label position={[-1.2, 1.6, 0]} anchor="right" size={0.6} color={C.warn}>{`cos = ${cos.toFixed(2)}`}</Label><Label position={[-1.2, 0.8, 0]} anchor="right" size={0.42} color={C.dim}>{tr`кут ${(a * 57.2958).toFixed(0)}° у 32-вимірному просторі`}</Label></Pick>
       <Wire points={[[0, 0, 0], ray(0)]} color={C.learn} width={2.6} opacity={0.95} /><Wire points={[[0, 0, 0], ray(a)]} color="#ffffff" width={2.6} opacity={0.95} />
       <Wire points={Array.from({ length: 13 }, (_, i) => ray((a * i) / 12, 1.7))} color={C.warn} width={2} opacity={0.9} />
-      <Label position={[R + 0.3, 0, 0]} anchor="left" size={0.42} color={C.learn}>фрагмент</Label><Label position={[Math.cos(a) * R + 0.3, Math.sin(a) * R + 0.35, 0]} anchor="left" size={0.42}>запит</Label>
+      <Label position={[R + 0.3, 0, 0]} anchor="left" size={0.42} color={C.learn}>{tr('фрагмент')}</Label><Label position={[Math.cos(a) * R + 0.3, Math.sin(a) * R + 0.35, 0]} anchor="left" size={0.42}>{tr('запит')}</Label>
     </group>
   );
 }
@@ -100,8 +102,8 @@ function Library({ v }: { v: RagView }) {
   const { r, reach } = v, hit = new Set(reach >= 7 ? r.found.hits.map((h) => h.chunk.id) : []), split = reach >= 1;
   return (
     <group position={[DOCS_X, 0, 0]}>
-      <Pick term="chunking"><Label position={[0, 11.4, 0]} size={0.8}>{split ? 'Документи → фрагменти' : 'Документи'}</Label></Pick>
-      <Label position={[0, 10.7, 0]} size={0.4} color={C.dim}>{split ? `${DOCS.length} документів, ${r.chunks.length} фрагментів` : `${DOCS.length} документів бази знань`}</Label>
+      <Pick term="chunking"><Label position={[0, 11.4, 0]} size={0.8}>{split ? tr('Документи → фрагменти') : tr('Документи')}</Label></Pick>
+      <Label position={[0, 10.7, 0]} size={0.4} color={C.dim}>{split ? tr`${DOCS.length} документів, ${r.chunks.length} фрагментів` : tr`${DOCS.length} документів бази знань`}</Label>
       {DOCS.map((d, i) => {
         const mine = r.chunks.map((c, k) => ({ c, k })).filter(({ c }) => c.docId === d.id), y = ((DOCS.length - 1) / 2 - i) * ROW, W = 9, gap = split ? 0.18 : 0, w = (W - gap * (mine.length - 1)) / mine.length;
         return (
@@ -112,7 +114,7 @@ function Library({ v }: { v: RagView }) {
         );
       })}
       <Link points={[[5, 0, 0], [9, 1.5, 0], [DOCS_X * -1 - SPACE_R * 1.2, 0, 0]]} color={C.data} active={reach >= 2} count={6} size={0.45} />
-      <Pick term="embedding-model" position={[9.2, 1.2, 0]}>{(h) => <><Slab size={[3.2, 2.2, 1]} color={C.attn} active={h || reach === 2} /><Label position={[0, 0.3, 0.6]} size={0.42} billboard={false}>Embedding</Label><Label position={[0, -0.35, 0.6]} size={0.36} color={C.soft} billboard={false}>32 числа</Label></>}</Pick>
+      <Pick term="embedding-model" position={[9.2, 1.2, 0]}>{(h) => <><Slab size={[3.2, 2.2, 1]} color={C.attn} active={h || reach === 2} /><Label position={[0, 0.3, 0.6]} size={0.42} billboard={false}>Embedding</Label><Label position={[0, -0.35, 0.6]} size={0.36} color={C.soft} billboard={false}>{tr('32 числа')}</Label></>}</Pick>
     </group>
   );
 }
@@ -122,25 +124,25 @@ function Output({ v }: { v: RagView }) {
   return (
     <group position={[OUT_X, 0, 0]}>
       <Fade show={reach >= 7}>
-        <Station at={[0, 7.2, 0]} size={[12, 6.6]} title={rr ? 'Reranking' : 'Кандидати'} sub={rr ? 'порядок після точнішої оцінки' : 'порядок за косинусом'} term={rr ? 'reranking' : 'retrieval'} color={C.warn} active={reach === 8}>
+        <Station at={[0, 7.2, 0]} size={[12, 6.6]} title={rr ? 'Reranking' : tr('Кандидати')} sub={rr ? tr('порядок після точнішої оцінки') : tr('порядок за косинусом')} term={rr ? 'reranking' : 'retrieval'} color={C.warn} active={reach === 8}>
           <HBars position={[-5, -0.45, 0]} w={7.6} h={0.9} pitch={2} fs={0.46} bars={list.map((h) => ({ label: '', value: (rr ? h.rerank : h.score) / max, text: (rr ? h.rerank : h.score).toFixed(2), color: r.relevant ? C.warn : C.err }))} />
-          {list.map((h, i) => <Label key={h.chunk.id} position={[-5, 2.2 - i * 2, 0.2]} anchor="left" size={0.4} color={C.soft} billboard={false}>{`${i + 1}. ${h.chunk.title}${rr && h.before !== i ? `, був ${h.before + 1}-м` : ''}`}</Label>)}
+          {list.map((h, i) => <Label key={h.chunk.id} position={[-5, 2.2 - i * 2, 0.2]} anchor="left" size={0.4} color={C.soft} billboard={false}>{`${i + 1}. ${h.chunk.title}${rr && h.before !== i ? tr`, був ${h.before + 1}-м` : ''}`}</Label>)}
         </Station>
         <Link points={[[-OUT_X + SPACE_R * 1.15, 3, 0], [-10, 7, 0], [-7.4, 7.2, 0]]} color={C.warn} count={4} />
       </Fade>
       <Fade show={reach >= 9}>
-        <Station at={[0, -0.6, 0]} size={[12, 6]} title="Промпт" sub="інструкція + фрагменти + запитання" term="augmentation" color={C.data} active={reach === 9}>
+        <Station at={[0, -0.6, 0]} size={[12, 6]} title={tr("Промпт")} sub={tr("інструкція + фрагменти + запитання")} term="augmentation" color={C.data} active={reach === 9}>
           <Slab size={[11.4, 5.4, 0.4]} color={C.data} />
-          <Label position={[-5.2, 2.2, 0.3]} anchor="left" size={0.38} color={C.warn} billboard={false}>Відповідай лише за документами</Label>
-          {r.relevant ? r.final.map((h, i) => <Label key={h.chunk.id} position={[-5.2, 1.4 - i * 1.02, 0.3]} anchor="left" anchorY="middle" size={0.33} maxWidth={10.4} color={C.soft} billboard={false}>{`[${i + 1}] ${h.chunk.text.slice(0, 92)}…`}</Label>) : <Label position={[-5.2, 0.4, 0.3]} anchor="left" size={0.4} maxWidth={10} color={C.err} billboard={false}>Усі фрагменти нижчі за поріг 0,45. Нічого не додаємо.</Label>}
-          <Label position={[-5.2, -2.1, 0.3]} anchor="left" size={0.38} maxWidth={10.4} billboard={false}>{`Запитання: ${query.slice(0, 60)}`}</Label>
+          <Label position={[-5.2, 2.2, 0.3]} anchor="left" size={0.38} color={C.warn} billboard={false}>{tr('Відповідай лише за документами')}</Label>
+          {r.relevant ? r.final.map((h, i) => <Label key={h.chunk.id} position={[-5.2, 1.4 - i * 1.02, 0.3]} anchor="left" anchorY="middle" size={0.33} maxWidth={10.4} color={C.soft} billboard={false}>{`[${i + 1}] ${h.chunk.text.slice(0, 92)}…`}</Label>) : <Label position={[-5.2, 0.4, 0.3]} anchor="left" size={0.4} maxWidth={10} color={C.err} billboard={false}>{tr`Усі фрагменти нижчі за поріг ${RELEVANCE_THRESHOLD}. Нічого не додаємо.`}</Label>}
+          <Label position={[-5.2, -2.1, 0.3]} anchor="left" size={0.38} maxWidth={10.4} billboard={false}>{tr`Запитання: ${query.slice(0, 60)}`}</Label>
         </Station>
         <Link points={[[0, 4.4, 0], [0, 3.9, 0]]} color={C.data} count={2} />
       </Fade>
       <Fade show={reach >= 10}>
-        <Station at={[0, -8.6, 0]} size={[12, 5]} title="Відповідь" sub="з посиланням на джерело" term="rag-generation" color={C.learn} active={reach === 10}>
+        <Station at={[0, -8.6, 0]} size={[12, 5]} title={tr("Відповідь")} sub={tr("з посиланням на джерело")} term="rag-generation" color={C.learn} active={reach === 10}>
           <Slab size={[11.4, 4.4, 0.4]} color={C.learn} />
-          <Label position={[0, 0, 0.3]} size={0.4} maxWidth={10.6} billboard={false}>{r.answer.length ? r.answer.map((a) => `${a.text} [${a.source}]`).join(' ') : 'У базі знань немає відповіді на це запитання.'}</Label>
+          <Label position={[0, 0, 0.3]} size={0.4} maxWidth={10.6} billboard={false}>{r.answer.length ? r.answer.map((a) => `${a.text} [${a.source}]`).join(' ') : tr('У базі знань немає відповіді на це запитання.')}</Label>
         </Station>
         <Link points={[[0, -3.7, 0], [0, -5, 0]]} color={C.learn} count={2} />
       </Fade>

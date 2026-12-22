@@ -1,4 +1,5 @@
 /** Стан сцени контексту: розмова за сценарієм плюс те, що додав користувач. */
+import { tr } from '../../i18n/index.ts';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { fitContext, type FitResult, type Segment, type SegmentKind, type Strategy } from '../../engine/context';
@@ -11,19 +12,19 @@ export const KIND: Record<SegmentKind, { title: string; color: string; term: str
   developer: { title: 'Developer', color: '#ff9f6b', term: 'developer-instructions' },
   user: { title: 'User', color: '#5cd6ff', term: 'user-messages' },
   assistant: { title: 'Assistant', color: '#4ef0a8', term: 'assistant-messages' },
-  docs: { title: 'Документи', color: '#a486ff', term: 'retrieved-docs' },
+  docs: { title: tr('Документи'), color: '#a486ff', term: 'retrieved-docs' },
   tool: { title: 'Tool Result', color: '#ff8fd0', term: 'tool-results' },
-  summary: { title: 'Підсумок', color: '#e8ebf7', term: 'compaction' },
-  memory: { title: 'Нотатка', color: '#9be7ff', term: 'long-term-memory' },
+  summary: { title: tr('Підсумок'), color: '#e8ebf7', term: 'compaction' },
+  memory: { title: tr('Нотатка'), color: '#9be7ff', term: 'long-term-memory' },
 };
 const seg = (kind: SegmentKind, label: string, tokens: number) => ({ kind, label, tokens });
 /** Що додає кожен крок STEPS.context */
 const SCRIPT: Omit<Segment, 'id'>[][] = [
-  [], [seg('system', 'Ти — асистент команди «Крамниця». Відповідай українською.', 600)], [seg('developer', 'Схеми 6 інструментів і формат відповіді', 900)],
-  [seg('user', 'Чому падає тест оплати?', 120)], [seg('assistant', 'Подивлюся на тест і журнал.', 380)],
-  [seg('user', 'Гілка feature/refund, модуль payments', 90), seg('assistant', 'План перевірки з трьох кроків', 520), seg('user', 'Спершу перевір підключення до бази', 140), seg('assistant', 'Перевіряю пул з’єднань', 610)],
-  [seg('docs', 'Runbook: вичерпано пул PostgreSQL', 1400)], [seg('tool', 'Журнал mvn test, 180 рядків', 1900)], [seg('docs', 'Файл PaymentService.java', 2200)], [],
-  [seg('memory', 'Нотатка: у payments пул обмежено до 10 з’єднань', 60)],
+  [], [seg('system', tr('Ти — асистент команди «Крамниця». Відповідай українською.'), 600)], [seg('developer', tr('Схеми 6 інструментів і формат відповіді'), 900)],
+  [seg('user', tr('Чому падає тест оплати?'), 120)], [seg('assistant', tr('Подивлюся на тест і журнал.'), 380)],
+  [seg('user', tr('Гілка feature/refund, модуль payments'), 90), seg('assistant', tr('План перевірки з трьох кроків'), 520), seg('user', tr('Спершу перевір підключення до бази'), 140), seg('assistant', tr('Перевіряю пул з’єднань'), 610)],
+  [seg('docs', tr('Runbook: вичерпано пул PostgreSQL'), 1400)], [seg('tool', tr('Журнал mvn test, 180 рядків'), 1900)], [seg('docs', tr('Файл PaymentService.java'), 2200)], [],
+  [seg('memory', tr('Нотатка: у payments пул обмежено до 10 з’єднань'), 60)],
 ];
 export const WINDOWS = [2048, 4096, 8192, 16384, 32768, 131072, 200000, 1000000];
 export type Source = 'weights' | 'context' | 'memory' | 'rag' | 'finetune';
@@ -43,7 +44,7 @@ export const useContextLab = create<S>((set) => ({
   toStep: (i) => set({
     segments: SCRIPT.slice(0, i + 1).flatMap((x, k) => x.map((s, j) => ({ ...s, id: k * 10 + j }))),
     strategy: i >= 9 ? 'compact' : 'error', window: 8192, reserve: 1000, source: null,
-    notes: i >= 10 ? ['У payments пул обмежено до 10 з’єднань', 'Користувач працює з гілкою feature/refund'] : [],
+    notes: i >= 10 ? [tr('У payments пул обмежено до 10 з’єднань'), tr('Користувач працює з гілкою feature/refund')] : [],
   }),
 }));
 useApp.subscribe((s, p) => {

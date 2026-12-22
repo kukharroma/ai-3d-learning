@@ -1,5 +1,6 @@
 /** Завантаження локальних моделей: міні-GPT та моделі ембедингів. */
 import { create } from 'zustand';
+import { LANG } from '../i18n/lang';
 import { Embedder } from '../engine/embedder';
 import { GPT, type GPTConfig } from '../engine/gpt';
 import { Tokenizer, type TokenizerData } from '../engine/tokenizer';
@@ -14,7 +15,7 @@ export interface Models { gpt: GPT; tok: Tokenizer; embedder: Embedder; log: Tra
 
 interface State { models: Models | null; error: string | null; load: () => Promise<void> }
 
-const url = (f: string) => `${import.meta.env.BASE_URL}models/${f}`;
+const url = (f: string) => `${import.meta.env.BASE_URL}models/${LANG === 'en' ? 'en/' : ''}${f}`;
 const get = async (f: string) => {
   const r = await fetch(url(f));
   if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);

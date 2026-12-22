@@ -1,4 +1,5 @@
 /** Стан інтерфейсу. Explore і Journey мають окремі зрізи, тому перемикання режиму нічого не скидає. */
+import { tr } from '../i18n/index.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Level } from '../content/types';
@@ -6,15 +7,15 @@ import { TERM_BY_ID, type SceneId } from '../content/registry';
 
 export type Mode = 'explore' | 'journey';
 
-export const SCENES: { id: SceneId; title: string; uk: string }[] = [
-  { id: 'atlas', title: 'Big Picture', uk: 'Карта AI із Semantic Zoom' },
-  { id: 'llm', title: 'LLM зсередини', uk: 'Від тексту до логітів' },
-  { id: 'generate', title: 'Генерація токенів', uk: 'Симулятор і sampling' },
-  { id: 'training', title: 'Training Pipeline', uk: 'Від сирих даних до моделі' },
-  { id: 'context', title: 'Context Window', uk: 'Контекст і пам’ять' },
-  { id: 'rag', title: 'Embeddings і RAG', uk: 'Векторний пошук' },
-  { id: 'agents', title: 'AI Agents', uk: 'Архітектура і сценарій' },
-  { id: 'hardware', title: 'Hardware', uk: 'GPU, пам’ять, кластери' },
+export const SCENES: { id: SceneId; title: string; sub: string }[] = [
+  { id: 'atlas', title: 'Big Picture', sub: tr('Карта AI із Semantic Zoom') },
+  { id: 'llm', title: tr('LLM зсередини'), sub: tr('Від тексту до логітів') },
+  { id: 'generate', title: tr('Генерація токенів'), sub: tr('Симулятор і sampling') },
+  { id: 'training', title: 'Training Pipeline', sub: tr('Від сирих даних до моделі') },
+  { id: 'context', title: 'Context Window', sub: tr('Контекст і пам’ять') },
+  { id: 'rag', title: tr('Embeddings і RAG'), sub: tr('Векторний пошук') },
+  { id: 'agents', title: 'AI Agents', sub: tr('Архітектура і сценарій') },
+  { id: 'hardware', title: 'Hardware', sub: tr('GPU, пам’ять, кластери') },
 ];
 
 interface ExploreSlice {

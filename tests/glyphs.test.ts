@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { EN, GLOSS } from '../src/i18n/en';
 import { localText, needsMono } from '../src/three/glyphs';
 
 describe('шрифти 3D-тексту', () => {
@@ -16,5 +17,9 @@ describe('шрифти 3D-тексту', () => {
       for (const ch of new Set(code)) if (ch > '\u007f' && localText(ch, needsMono(ch)) !== ch) bad.push(`${f}: ${ch}`);
     }
     expect(bad).toEqual([]);
+  });
+  it('англійські написи теж мають усі символи', () => {
+    const chars = [...new Set(Object.values({ ...EN, ...GLOSS }).join(''))].filter((ch) => ch > '\u007f');
+    expect(chars.filter((ch) => localText(ch, needsMono(ch)) !== ch)).toEqual([]);
   });
 });

@@ -1,10 +1,11 @@
 /** Рахує 3D-карту слів для сцени RAG: t-SNE за косинусною відстанню. Запускати після train:embedder. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cosine, Embedder } from '../src/engine/embedder.ts';
+import { LANG } from '../src/i18n/lang.ts';
 import { CLUSTERS } from '../src/engine/semantics.ts';
 import { tsne } from '../src/engine/tsne.ts';
 
-const dir = new URL('../public/models/', import.meta.url);
+const dir = new URL(LANG === 'en' ? '../public/models/en/' : '../public/models/', import.meta.url);
 const { scale } = JSON.parse(readFileSync(new URL('embedder.json', dir), 'utf8'));
 const bin = readFileSync(new URL('embedder.bin', dir));
 const e = Embedder.fromInt8(new Int8Array(bin.buffer, bin.byteOffset, bin.byteLength), scale);

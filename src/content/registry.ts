@@ -1,10 +1,12 @@
-/** Єдиний реєстр термінів: id, англійська назва, український переклад, домашня сцена. */
+import { gloss } from '../i18n/index.ts';
+
 export type SceneId = 'atlas' | 'llm' | 'generate' | 'training' | 'context' | 'rag' | 'agents' | 'hardware';
 
-export interface TermRef { id: string; title: string; uk: string; scene: SceneId; aliases?: string }
+/** Єдиний реєстр термінів: id, назва, підпис під нею (український переклад або коротке пояснення англійською), домашня сцена. */
+export interface TermRef { id: string; title: string; sub: string; scene: SceneId; aliases?: string }
 
 const def = (scene: SceneId, rows: [id: string, title: string, uk: string, aliases?: string][]): TermRef[] =>
-  rows.map(([id, title, uk, aliases]) => ({ id, title, uk, scene, aliases }));
+  rows.map(([id, title, uk, aliases]) => ({ id, title, sub: gloss(id, uk), scene, aliases }));
 
 export const TERMS = [
   ...def('atlas', [

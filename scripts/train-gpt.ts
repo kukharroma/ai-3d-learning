@@ -1,9 +1,10 @@
 /**
  * Тренує міні-GPT на src/engine/corpus.ts і пише ваги в public/models.
- * Запуск: npm run train:gpt   (кілька хвилин на Apple M4, без Python і GPU)
+ * Запуск: npm run train:gpt   (кілька хвилин на Apple M4, без Python і GPU). Англійська модель: APP_LANG=en npm run train:gpt
  */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { LANG } from '../src/i18n/lang.ts';
 import { CORPUS } from '../src/engine/corpus.ts';
 import { GPT, buildLayout, type GPTConfig } from '../src/engine/gpt.ts';
 import { AdamW, initParams, lossAndGrad, type Sample } from '../src/engine/gptTrain.ts';
@@ -105,7 +106,7 @@ if (!isMainThread) {
       const [tr, va] = [await run(probe, false), val.length ? await run(val, false) : 0];
       log.push({ step, train: +tr.toFixed(4), val: +va.toFixed(4), lr: +lr.toFixed(6) });
       if (step % 200 === 0 || step === 40 || step === 80 || step === 120) {
-        const text = greedy('Чому небо блакитне?');
+        const text = greedy(CORPUS[0].q[0]);
         samplesLog.push({ step, text });
         console.log(step, tr.toFixed(3), va.toFixed(3), ((Date.now() - t0) / 1000) | 0, 's |', text);
       }
@@ -125,14 +126,18 @@ if (!isMainThread) {
     opt.step(params, grads, lr);
   }
 
-  mkdirSync('public/models', { recursive: true });
-  writeFileSync('public/models/mini-gpt.bin', Buffer.from(params.slice().buffer));
-  writeFileSync('public/models/mini-gpt.json', JSON.stringify({ cfg, tokenizer: { vocab: bpe.vocab, merges: bpe.merges } }));
-  writeFileSync('public/models/mini-gpt-log.json', JSON.stringify({
+  const dir = LANG === 'en' ? 'public/models/en' : 'public/models';
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}/mini-gpt.bin`, Buffer.from(params.slice().buffer));
+  writeFileSync(`${dir}/mini-gpt.json`, JSON.stringify({ cfg, tokenizer: { vocab: bpe.vocab, merges: bpe.merges } }));
+  writeFileSync(`${dir}/mini-gpt-log.json`, JSON.stringify({
     steps: STEPS, batch: BATCH, lr: LR, seconds: Math.round((Date.now() - t0) / 1000),
     trainPairs: trainPairs.length, valPairs: valPairs.length, log, samples: samplesLog, valQuestions: [...new Set(valPairs.map(([q]) => q))],
   }));
-  for (const q of ['Чому небо блакитне?', 'Чому небо таке блакитне?', 'Що таке токен?', 'Як працює LLM?', 'Що таке Spring Boot?', 'Привіт!', 'Чому літак не падає?', 'Що таке квантова фізика?'])
+  const probes = LANG === 'en'
+    ? ['Why is the sky blue?', 'Why is the sky so blue?', 'What is a token?', 'How does an LLM work?', 'What is Spring Boot?', 'Hello!', 'Why does a plane not fall?', 'What is quantum physics?']
+    : ['Чому небо блакитне?', 'Чому небо таке блакитне?', 'Що таке токен?', 'Як працює LLM?', 'Що таке Spring Boot?', 'Привіт!', 'Чому літак не падає?', 'Що таке квантова фізика?'];
+  for (const q of probes)
     console.log(q, '→', greedy(q));
   await Promise.all(workers.map(({ w }) => w.terminate()));
 }

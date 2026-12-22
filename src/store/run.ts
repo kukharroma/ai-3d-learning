@@ -1,4 +1,5 @@
 /** Один «запуск» міні-GPT на запиті користувача. Спільний для Explore та Journey. */
+import { tr } from '../i18n/index.ts';
 import { create } from 'zustand';
 import type { ForwardTrace } from '../engine/gpt';
 import { createRng } from '../engine/rng';
@@ -24,7 +25,7 @@ export interface Run {
 
 export const MAX_NEW = 48;
 export const MAX_PROMPT_TOKENS = 40;
-export const DEFAULT_PROMPT = 'Чому небо блакитне?';
+export const DEFAULT_PROMPT = tr('Чому небо блакитне?');
 
 /** Аналітична кількість MAC повного прямого проходу T токенів: та сама арифметика, що в engine/gpt.ts */
 export function fullPassMacs(m: Models, T: number): number {
